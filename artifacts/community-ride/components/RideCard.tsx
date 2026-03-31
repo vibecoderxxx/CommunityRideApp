@@ -1,5 +1,6 @@
-import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { router } from "expo-router";
 import React, { useState } from "react";
 import {
   Modal,
@@ -156,6 +157,10 @@ export default function RideCard({
     });
     setJustAccepted(true);
     onAccept(ride.id);
+    // Navigate to the active trip screen
+    setTimeout(() => {
+      router.push({ pathname: "/trip", params: { rideId: ride.id } });
+    }, 400);
   };
 
   const handleContact = async () => {
@@ -430,23 +435,36 @@ export default function RideCard({
 
             {/* Confirmed */}
             {isAccepted && (
-              <View
-                style={[
-                  styles.confirmedRow,
-                  {
-                    backgroundColor: colors.success + "12",
-                    borderRadius: 999,
-                  },
-                ]}
-              >
-                <Feather name="check-circle" size={15} color={colors.success} />
-                <Text
-                  style={[styles.confirmedText, { color: colors.success }]}
+              <View style={{ gap: 8 }}>
+                <View
+                  style={[
+                    styles.confirmedRow,
+                    {
+                      backgroundColor: colors.success + "12",
+                      borderRadius: 999,
+                    },
+                  ]}
                 >
-                  {justAccepted || ride.acceptedBy === currentUser
-                    ? "You confirmed — great work!"
-                    : `${ride.acceptedBy} confirmed`}
-                </Text>
+                  <Feather name="check-circle" size={15} color={colors.success} />
+                  <Text
+                    style={[styles.confirmedText, { color: colors.success }]}
+                  >
+                    {justAccepted || ride.acceptedBy === currentUser
+                      ? "You confirmed — great work!"
+                      : `${ride.acceptedBy} confirmed`}
+                  </Text>
+                </View>
+                {/* View trip button — visible to the helper */}
+                {(justAccepted || ride.acceptedBy === currentUser) && (
+                  <TouchableOpacity
+                    style={[styles.viewTripBtn, { backgroundColor: colors.primary, borderRadius: 999 }]}
+                    onPress={() => router.push({ pathname: "/trip", params: { rideId: ride.id } })}
+                    activeOpacity={0.85}
+                  >
+                    <Ionicons name="navigate" size={15} color="#fff" />
+                    <Text style={styles.viewTripTxt}>View Trip Details</Text>
+                  </TouchableOpacity>
+                )}
               </View>
             )}
 
@@ -657,6 +675,21 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1.5,
     alignSelf: "center",
+  },
+
+  /* View trip */
+  viewTripBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 7,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  viewTripTxt: {
+    color: "#fff",
+    fontSize: 14,
+    fontFamily: "Inter_700Bold",
   },
 
   /* Confirmed / own */

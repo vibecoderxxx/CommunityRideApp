@@ -51,6 +51,10 @@ function RootStack() {
           headerShadowVisible: false,
         }}
       />
+      <Stack.Screen
+        name="trip"
+        options={{ headerShown: false }}
+      />
     </Stack>
   );
 }
