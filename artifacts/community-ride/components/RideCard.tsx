@@ -16,7 +16,7 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 
-import { Ride } from "@/context/RideContext";
+import { CompanionMode, Ride } from "@/context/RideContext";
 import { useColors } from "@/hooks/useColors";
 
 interface RideCardProps {
@@ -78,6 +78,64 @@ function ContactModal({
     </Modal>
   );
 }
+
+const COMPANION_ICONS: Record<CompanionMode, string> = {
+  car: "car-side",
+  bus: "bus",
+  bike: "bicycle",
+  walk: "walk",
+};
+const COMPANION_LABELS: Record<CompanionMode, string> = {
+  car: "Wants a companion by car",
+  bus: "Wants a companion by bus",
+  bike: "Wants a companion by bike",
+  walk: "Wants a companion on foot",
+};
+
+function CompanionBadge({
+  mode,
+  colors,
+}: {
+  mode?: CompanionMode;
+  colors: any;
+}) {
+  const icon = mode ? COMPANION_ICONS[mode] : "account-group";
+  const label = mode ? COMPANION_LABELS[mode] : "Looking for a travel companion";
+  return (
+    <View
+      style={[
+        companionStyles.wrap,
+        {
+          backgroundColor: colors.primary + "12",
+          borderColor: colors.primary + "30",
+          borderRadius: colors.radius / 2,
+        },
+      ]}
+    >
+      <MaterialCommunityIcons name={icon as any} size={16} color={colors.primary} />
+      <Text style={[companionStyles.text, { color: colors.primary }]}>
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+const companionStyles = StyleSheet.create({
+  wrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderWidth: 1,
+    marginBottom: 4,
+  },
+  text: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+    flex: 1,
+  },
+});
 
 export default function RideCard({
   ride,
@@ -287,6 +345,11 @@ export default function RideCard({
             </View>
           ) : null}
 
+          {/* Travel Companion badge */}
+          {ride.wantsCompanion && ride.type === "request" && (
+            <CompanionBadge mode={ride.companionMode} colors={colors} />
+          )}
+
           {/* Actions */}
           {showActions && !isOwn && !isAccepted && (
             <View style={styles.actions}>
@@ -303,7 +366,11 @@ export default function RideCard({
               >
                 <Feather name="check-circle" size={19} color="#fff" />
                 <Text style={styles.acceptBtnText}>
-                  {isRequest ? "Offer Help" : "Join This Ride"}
+                  {isRequest
+                    ? ride.wantsCompanion
+                      ? "Be Their Companion"
+                      : "Offer Help"
+                    : "Join This Ride"}
                 </Text>
               </TouchableOpacity>
 

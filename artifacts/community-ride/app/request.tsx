@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useRides } from "@/context/RideContext";
+import { CompanionMode, useRides } from "@/context/RideContext";
 import { useUser } from "@/context/UserContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -31,6 +31,18 @@ const NOTE_SUGGESTIONS = [
   "Other errands",
 ];
 
+const COMPANION_MODES: {
+  key: CompanionMode;
+  label: string;
+  icon: string;
+  desc: string;
+}[] = [
+  { key: "car",  label: "By Car",  icon: "car-side",     desc: "Drive together" },
+  { key: "bus",  label: "By Bus",  icon: "bus",          desc: "Take the bus together" },
+  { key: "bike", label: "By Bike", icon: "bicycle",      desc: "Cycle side by side" },
+  { key: "walk", label: "On Foot", icon: "walk",         desc: "Walk together" },
+];
+
 export default function RequestRideScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -43,6 +55,8 @@ export default function RequestRideScreen() {
   const [date, setDate] = useState("Today");
   const [time, setTime] = useState("10:00 AM");
   const [note, setNote] = useState("");
+  const [wantsCompanion, setWantsCompanion] = useState(false);
+  const [companionMode, setCompanionMode] = useState<CompanionMode>("car");
   const [submitted, setSubmitted] = useState(false);
   const [fromError, setFromError] = useState("");
   const [toError, setToError] = useState("");
@@ -76,6 +90,8 @@ export default function RequestRideScreen() {
       date,
       time,
       note: note.trim() || undefined,
+      wantsCompanion: wantsCompanion || undefined,
+      companionMode: wantsCompanion ? companionMode : undefined,
     });
 
     setIsSubmitting(false);
@@ -83,7 +99,15 @@ export default function RequestRideScreen() {
   };
 
   if (submitted) {
-    return <SuccessView onHome={() => router.replace("/(tabs)")} onFeed={() => router.replace("/(tabs)/feed")} colors={colors} isRequest type="request" />;
+    return (
+      <SuccessView
+        onHome={() => router.replace("/(tabs)")}
+        onFeed={() => router.replace("/(tabs)/feed")}
+        colors={colors}
+        wantsCompanion={wantsCompanion}
+        companionMode={companionMode}
+      />
+    );
   }
 
   return (
@@ -100,7 +124,7 @@ export default function RequestRideScreen() {
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
-      {/* Header card */}
+      {/* Header */}
       <View
         style={[
           styles.headerCard,
@@ -124,7 +148,7 @@ export default function RequestRideScreen() {
         hint="Your home address or a nearby landmark"
         placeholder="e.g. 12 Oak Street"
         value={from}
-        onChangeText={(v) => { setFrom(v); setFromError(""); }}
+        onChangeText={(v: string) => { setFrom(v); setFromError(""); }}
         error={fromError}
         icon="map-marker"
         iconColor={colors.primary}
@@ -138,7 +162,7 @@ export default function RequestRideScreen() {
         hint="Where do you need to get to?"
         placeholder="e.g. Central Market, City Hospital"
         value={to}
-        onChangeText={(v) => { setTo(v); setToError(""); }}
+        onChangeText={(v: string) => { setTo(v); setToError(""); }}
         error={toError}
         icon="map-marker-check"
         iconColor={colors.accent}
@@ -148,7 +172,9 @@ export default function RequestRideScreen() {
 
       {/* Date */}
       <View style={styles.fieldBlock}>
-        <Text style={[styles.label, { color: colors.foreground }]}>When do you need to go?</Text>
+        <Text style={[styles.label, { color: colors.foreground }]}>
+          When do you need to go?
+        </Text>
         <View style={styles.chipRow}>
           {DATE_OPTIONS.map((d) => (
             <TouchableOpacity
@@ -163,7 +189,12 @@ export default function RequestRideScreen() {
               ]}
               onPress={() => setDate(d)}
             >
-              <Text style={[styles.chipText, { color: date === d ? "#fff" : colors.foreground }]}>
+              <Text
+                style={[
+                  styles.chipText,
+                  { color: date === d ? "#fff" : colors.foreground },
+                ]}
+              >
                 {d}
               </Text>
             </TouchableOpacity>
@@ -173,8 +204,14 @@ export default function RequestRideScreen() {
 
       {/* Time */}
       <View style={styles.fieldBlock}>
-        <Text style={[styles.label, { color: colors.foreground }]}>What time?</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.timeScroll}>
+        <Text style={[styles.label, { color: colors.foreground }]}>
+          What time?
+        </Text>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.timeScroll}
+        >
           {TIME_OPTIONS.map((t) => (
             <TouchableOpacity
               key={t}
@@ -189,7 +226,12 @@ export default function RequestRideScreen() {
               ]}
               onPress={() => setTime(t)}
             >
-              <Text style={[styles.chipText, { color: time === t ? "#fff" : colors.foreground }]}>
+              <Text
+                style={[
+                  styles.chipText,
+                  { color: time === t ? "#fff" : colors.foreground },
+                ]}
+              >
                 {t}
               </Text>
             </TouchableOpacity>
@@ -197,10 +239,171 @@ export default function RequestRideScreen() {
         </ScrollView>
       </View>
 
+      {/* Travel Companion Section */}
+      <View style={styles.fieldBlock}>
+        <View
+          style={[
+            styles.companionToggleCard,
+            {
+              backgroundColor: wantsCompanion
+                ? colors.primary + "10"
+                : colors.card,
+              borderColor: wantsCompanion ? colors.primary + "40" : colors.border,
+              borderRadius: colors.radius,
+            },
+          ]}
+        >
+          {/* Toggle header */}
+          <TouchableOpacity
+            style={styles.companionToggleRow}
+            onPress={() => setWantsCompanion(!wantsCompanion)}
+            activeOpacity={0.8}
+          >
+            <View style={styles.companionToggleLeft}>
+              <View
+                style={[
+                  styles.companionToggleIcon,
+                  {
+                    backgroundColor: wantsCompanion
+                      ? colors.primary + "20"
+                      : colors.muted,
+                  },
+                ]}
+              >
+                <MaterialCommunityIcons
+                  name="account-group"
+                  size={22}
+                  color={wantsCompanion ? colors.primary : colors.mutedForeground}
+                />
+              </View>
+              <View style={styles.companionToggleText}>
+                <Text
+                  style={[
+                    styles.companionToggleTitle,
+                    {
+                      color: wantsCompanion
+                        ? colors.primary
+                        : colors.foreground,
+                    },
+                  ]}
+                >
+                  Ask for a Travel Companion
+                </Text>
+                <Text
+                  style={[
+                    styles.companionToggleSub,
+                    { color: colors.mutedForeground },
+                  ]}
+                >
+                  {"Someone to travel with you \u2014 optional"}
+                </Text>
+              </View>
+            </View>
+
+            {/* Custom toggle switch */}
+            <View
+              style={[
+                styles.toggleTrack,
+                {
+                  backgroundColor: wantsCompanion
+                    ? colors.primary
+                    : colors.muted,
+                },
+              ]}
+            >
+              <View
+                style={[
+                  styles.toggleThumb,
+                  {
+                    transform: [
+                      { translateX: wantsCompanion ? 20 : 0 },
+                    ],
+                    backgroundColor: "#fff",
+                  },
+                ]}
+              />
+            </View>
+          </TouchableOpacity>
+
+          {/* Companion mode picker — only visible when toggled on */}
+          {wantsCompanion && (
+            <View style={styles.companionBody}>
+              <View
+                style={[
+                  styles.companionDivider,
+                  { backgroundColor: colors.border },
+                ]}
+              />
+              <Text
+                style={[
+                  styles.companionModeLabel,
+                  { color: colors.foreground },
+                ]}
+              >
+                How would you like to travel?
+              </Text>
+              <View style={styles.companionModeGrid}>
+                {COMPANION_MODES.map((mode) => {
+                  const active = companionMode === mode.key;
+                  return (
+                    <TouchableOpacity
+                      key={mode.key}
+                      style={[
+                        styles.modeCard,
+                        {
+                          backgroundColor: active
+                            ? colors.primary
+                            : colors.background,
+                          borderColor: active
+                            ? colors.primary
+                            : colors.border,
+                          borderRadius: colors.radius / 2,
+                        },
+                      ]}
+                      onPress={() => setCompanionMode(mode.key)}
+                      activeOpacity={0.8}
+                    >
+                      <MaterialCommunityIcons
+                        name={mode.icon as any}
+                        size={26}
+                        color={active ? "#fff" : colors.primary}
+                      />
+                      <Text
+                        style={[
+                          styles.modeCardLabel,
+                          { color: active ? "#fff" : colors.foreground },
+                        ]}
+                      >
+                        {mode.label}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.modeCardDesc,
+                          {
+                            color: active
+                              ? "rgba(255,255,255,0.8)"
+                              : colors.mutedForeground,
+                          },
+                        ]}
+                      >
+                        {mode.desc}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+        </View>
+      </View>
+
       {/* Note */}
       <View style={styles.fieldBlock}>
         <Text style={[styles.label, { color: colors.foreground }]}>
-          What's the reason? <Text style={[styles.optional, { color: colors.mutedForeground }]}>(optional)</Text>
+          What's the reason?{" "}
+          <Text style={[styles.optional, { color: colors.mutedForeground }]}>
+            (optional)
+          </Text>
         </Text>
         <Text style={[styles.hint, { color: colors.mutedForeground }]}>
           This helps your neighbor understand your needs
@@ -212,14 +415,17 @@ export default function RequestRideScreen() {
               style={[
                 styles.chip,
                 {
-                  backgroundColor: note === s ? colors.secondary : colors.muted,
+                  backgroundColor:
+                    note === s ? colors.secondary : colors.muted,
                   borderRadius: colors.radius / 2,
                   borderColor: note === s ? colors.primary : "transparent",
                 },
               ]}
               onPress={() => setNote(note === s ? "" : s)}
             >
-              <Text style={[styles.chipText, { color: colors.foreground }]}>{s}</Text>
+              <Text style={[styles.chipText, { color: colors.foreground }]}>
+                {s}
+              </Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -266,8 +472,23 @@ export default function RequestRideScreen() {
           <Text style={[styles.summaryLine, { color: colors.foreground }]}>
             {date} at {time}
           </Text>
+          {wantsCompanion && (
+            <Text style={[styles.summaryLine, { color: colors.primary }]}>
+              + Travel companion{" "}
+              {
+                {
+                  car: "by car",
+                  bus: "by bus",
+                  bike: "by bike",
+                  walk: "on foot",
+                }[companionMode]
+              }
+            </Text>
+          )}
           {note ? (
-            <Text style={[styles.summaryLine, { color: colors.mutedForeground }]}>
+            <Text
+              style={[styles.summaryLine, { color: colors.mutedForeground }]}
+            >
               Note: {note}
             </Text>
           ) : null}
@@ -294,12 +515,23 @@ export default function RequestRideScreen() {
 }
 
 function InputField({
-  label, hint, placeholder, value, onChangeText, error, icon, iconColor, colors, returnKeyType,
+  label,
+  hint,
+  placeholder,
+  value,
+  onChangeText,
+  error,
+  icon,
+  iconColor,
+  colors,
+  returnKeyType,
 }: any) {
   return (
     <View style={styles.fieldBlock}>
       <Text style={[styles.label, { color: colors.foreground }]}>{label}</Text>
-      {hint && <Text style={[styles.hint, { color: colors.mutedForeground }]}>{hint}</Text>}
+      {hint && (
+        <Text style={[styles.hint, { color: colors.mutedForeground }]}>{hint}</Text>
+      )}
       <View
         style={[
           styles.inputRow,
@@ -310,7 +542,12 @@ function InputField({
           },
         ]}
       >
-        <MaterialCommunityIcons name={icon} size={22} color={iconColor} style={styles.inputIcon} />
+        <MaterialCommunityIcons
+          name={icon}
+          size={22}
+          color={iconColor}
+          style={styles.inputIcon}
+        />
         <TextInput
           style={[styles.inputField, { color: colors.foreground }]}
           value={value}
@@ -320,22 +557,41 @@ function InputField({
           returnKeyType={returnKeyType}
         />
         {value.trim().length > 0 && (
-          <Feather name="check-circle" size={18} color={colors.success} style={{ marginRight: 12 }} />
+          <Feather
+            name="check-circle"
+            size={18}
+            color={colors.success}
+            style={{ marginRight: 12 }}
+          />
         )}
       </View>
       {error ? (
         <View style={styles.errorRow}>
           <Feather name="alert-circle" size={14} color={colors.destructive} />
-          <Text style={[styles.errorText, { color: colors.destructive }]}>{error}</Text>
+          <Text style={[styles.errorText, { color: colors.destructive }]}>
+            {error}
+          </Text>
         </View>
       ) : null}
     </View>
   );
 }
 
-function SuccessView({ onHome, onFeed, colors, type }: any) {
+function SuccessView({
+  onHome,
+  onFeed,
+  colors,
+  wantsCompanion,
+  companionMode,
+}: any) {
   const insets = useSafeAreaInsets();
-  const isRequest = type === "request";
+  const modeLabel =
+    wantsCompanion && companionMode
+      ? { car: "by car", bus: "by bus", bike: "by bike", walk: "on foot" }[
+          companionMode as CompanionMode
+        ]
+      : "";
+
   return (
     <View
       style={[
@@ -350,29 +606,29 @@ function SuccessView({ onHome, onFeed, colors, type }: any) {
       <View
         style={[
           styles.successIconWrap,
-          { backgroundColor: isRequest ? colors.accent + "15" : colors.primary + "15" },
+          { backgroundColor: colors.accent + "15" },
         ]}
       >
         <MaterialCommunityIcons
-          name={isRequest ? "hand-wave" : "car-arrow-right"}
+          name={wantsCompanion ? "account-group" : "hand-wave"}
           size={64}
-          color={isRequest ? colors.accent : colors.primary}
+          color={colors.accent}
         />
       </View>
       <Text style={[styles.successTitle, { color: colors.foreground }]}>
-        {isRequest ? "Ride Requested!" : "Ride Posted!"}
+        {wantsCompanion ? "Companion Request Posted!" : "Ride Requested!"}
       </Text>
       <Text style={[styles.successMsg, { color: colors.mutedForeground }]}>
-        {isRequest
-          ? "Your neighbors have been notified. Someone nearby will reach out to help you get there."
-          : "Your ride is now visible to the community. Thank you for sharing — it makes a real difference!"}
+        {wantsCompanion
+          ? `Your neighbors have been notified that you're looking for someone to travel with you ${modeLabel}. They'll reach out soon!`
+          : "Your neighbors have been notified. Someone nearby will reach out to help you get there."}
       </Text>
 
       <TouchableOpacity
         style={[
           styles.successPrimaryBtn,
           {
-            backgroundColor: isRequest ? colors.accent : colors.primary,
+            backgroundColor: colors.accent,
             borderRadius: colors.radius,
           },
         ]}
@@ -403,7 +659,12 @@ const styles = StyleSheet.create({
   headerSub: { fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 19 },
   fieldBlock: { marginBottom: 22 },
   label: { fontSize: 17, fontFamily: "Inter_700Bold", marginBottom: 6 },
-  hint: { fontSize: 13, fontFamily: "Inter_400Regular", marginBottom: 10, marginTop: -2 },
+  hint: {
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
+    marginBottom: 10,
+    marginTop: -2,
+  },
   optional: { fontFamily: "Inter_400Regular", fontSize: 15 },
   inputRow: {
     flexDirection: "row",
@@ -433,6 +694,89 @@ const styles = StyleSheet.create({
     textAlignVertical: "top",
     marginTop: 10,
   },
+
+  /* Companion section */
+  companionToggleCard: {
+    borderWidth: 1.5,
+    overflow: "hidden",
+  },
+  companionToggleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: 14,
+    gap: 12,
+  },
+  companionToggleLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    flex: 1,
+  },
+  companionToggleIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+  companionToggleText: { flex: 1 },
+  companionToggleTitle: {
+    fontSize: 15,
+    fontFamily: "Inter_700Bold",
+    marginBottom: 2,
+  },
+  companionToggleSub: { fontSize: 12, fontFamily: "Inter_400Regular" },
+  toggleTrack: {
+    width: 44,
+    height: 24,
+    borderRadius: 12,
+    padding: 2,
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+  toggleThumb: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  companionBody: { paddingHorizontal: 14, paddingBottom: 14 },
+  companionDivider: { height: 1, marginBottom: 14 },
+  companionModeLabel: {
+    fontSize: 15,
+    fontFamily: "Inter_700Bold",
+    marginBottom: 12,
+  },
+  companionModeGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+  },
+  modeCard: {
+    width: "47%",
+    alignItems: "center",
+    gap: 6,
+    paddingVertical: 18,
+    paddingHorizontal: 12,
+    borderWidth: 1.5,
+  },
+  modeCardLabel: {
+    fontSize: 14,
+    fontFamily: "Inter_700Bold",
+    textAlign: "center",
+  },
+  modeCardDesc: {
+    fontSize: 11,
+    fontFamily: "Inter_400Regular",
+    textAlign: "center",
+  },
+
   summary: {
     padding: 16,
     marginBottom: 20,
@@ -440,7 +784,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   summaryTitle: {
-    fontSize: 13,
+    fontSize: 12,
     fontFamily: "Inter_700Bold",
     textTransform: "uppercase",
     letterSpacing: 0.5,
@@ -468,7 +812,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 28,
   },
-  successTitle: { fontSize: 30, fontFamily: "Inter_700Bold", marginBottom: 14, textAlign: "center" },
+  successTitle: {
+    fontSize: 30,
+    fontFamily: "Inter_700Bold",
+    marginBottom: 14,
+    textAlign: "center",
+  },
   successMsg: {
     fontSize: 16,
     fontFamily: "Inter_400Regular",

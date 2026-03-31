@@ -9,6 +9,8 @@ import React, {
 
 export type RideType = "request" | "offer";
 
+export type CompanionMode = "bike" | "car" | "bus" | "walk";
+
 export interface Ride {
   id: string;
   type: RideType;
@@ -19,6 +21,8 @@ export interface Ride {
   time: string;
   note?: string;
   seats?: number;
+  wantsCompanion?: boolean;
+  companionMode?: CompanionMode;
   acceptedBy?: string;
   createdAt: number;
 }
@@ -180,9 +184,14 @@ export function RideProvider({ children }: { children: React.ReactNode }) {
       const updatedRides = [newRide, ...rides];
       await persistRides(updatedRides);
 
+      const companionLabel = ride.companionMode
+        ? { bike: "by bike", car: "by car", bus: "by bus", walk: "on foot" }[ride.companionMode]
+        : "";
       const notifMsg =
         ride.type === "request"
-          ? `${ride.authorName} needs a ride from ${ride.from} to ${ride.to} on ${ride.date} at ${ride.time}`
+          ? ride.wantsCompanion
+            ? `${ride.authorName} is looking for a travel companion ${companionLabel} from ${ride.from} to ${ride.to} on ${ride.date} at ${ride.time}`
+            : `${ride.authorName} needs a ride from ${ride.from} to ${ride.to} on ${ride.date} at ${ride.time}`
           : `${ride.authorName} is offering a ride from ${ride.from} to ${ride.to} on ${ride.date} at ${ride.time}`;
 
       const newNotif: Notification = {
