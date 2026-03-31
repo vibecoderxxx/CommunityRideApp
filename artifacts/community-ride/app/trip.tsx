@@ -17,6 +17,7 @@ import TripMap from "@/components/TripMap";
 import { CompanionMode, useRides } from "@/context/RideContext";
 import { useUser } from "@/context/UserContext";
 
+
 const SCREEN_W = Dimensions.get("window").width;
 const CARD_W   = Math.min(SCREEN_W - 32, 480);
 const PRIMARY  = "#2d7a4f";
@@ -79,7 +80,7 @@ function StepRow({ done, active, icon, text }: { done: boolean; active: boolean;
 // ── Main screen ──────────────────────────────────────────────────────────────
 export default function TripScreen() {
   const { rideId } = useLocalSearchParams<{ rideId: string }>();
-  const { rides }  = useRides();
+  const { rides, markTripComplete } = useRides();
   const { userName } = useUser();
   const insets     = useSafeAreaInsets();
 
@@ -98,9 +99,14 @@ export default function TripScreen() {
       Animated.timing(fadeAnim, { toValue: 0, duration: 200, useNativeDriver: true }),
       Animated.timing(fadeAnim, { toValue: 1, duration: 300, useNativeDriver: true }),
     ]).start();
-    setPhase((p) => Math.min(p + 1, 3));
+    const next = Math.min(phase + 1, 3);
+    setPhase(next);
     if (phase === 0) setElapsed(etaToPickup);
-    if (phase === 2) setElapsed(etaToPickup + etaToDest);
+    if (phase === 2) {
+      setElapsed(etaToPickup + etaToDest);
+      // Persist the trip as completed so it appears in "Past" trips
+      if (rideId) markTripComplete(rideId);
+    }
   }
 
   const paddingTop = Platform.OS === "web"
