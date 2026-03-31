@@ -1,8 +1,10 @@
 import { Feather } from "@expo/vector-icons";
 import React, { useState } from "react";
 import {
+  ActivityIndicator,
   FlatList,
   Platform,
+  RefreshControl,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -20,15 +22,25 @@ type Filter = "all" | "requests" | "offers";
 export default function FeedScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { rides, acceptRide } = useRides();
+  const { rides, acceptRide, isLoading } = useRides();
   const { userName } = useUser();
   const [filter, setFilter] = useState<Filter>("all");
+  const [refreshing, setRefreshing] = useState(false);
 
   const filtered = rides.filter((r) => {
     if (filter === "requests") return r.type === "request";
     if (filter === "offers") return r.type === "offer";
     return true;
   });
+
+  const requestCount = rides.filter((r) => r.type === "request").length;
+  const offerCount = rides.filter((r) => r.type === "offer").length;
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await new Promise((res) => setTimeout(res, 800));
+    setRefreshing(false);
+  };
 
   const topPadding = Platform.OS === "web" ? 67 : 0;
 
@@ -38,32 +50,74 @@ export default function FeedScreen() {
         Community Feed
       </Text>
       <Text style={[styles.screenSubtitle, { color: colors.mutedForeground }]}>
-        All rides in your area
+        {rides.length} {rides.length === 1 ? "post" : "posts"} in your area
       </Text>
+
+      {/* Stats row */}
+      <View style={styles.statsRow}>
+        <View
+          style={[
+            styles.statCard,
+            { backgroundColor: colors.accent + "15", borderRadius: colors.radius / 2 },
+          ]}
+        >
+          <Text style={[styles.statNum, { color: colors.accent }]}>
+            {requestCount}
+          </Text>
+          <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>
+            Need Rides
+          </Text>
+        </View>
+        <View
+          style={[
+            styles.statCard,
+            { backgroundColor: colors.primary + "12", borderRadius: colors.radius / 2 },
+          ]}
+        >
+          <Text style={[styles.statNum, { color: colors.primary }]}>
+            {offerCount}
+          </Text>
+          <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>
+            Offering Rides
+          </Text>
+        </View>
+      </View>
+
+      {/* Filter chips */}
       <View style={styles.filters}>
-        {(["all", "requests", "offers"] as Filter[]).map((f) => (
+        {(
+          [
+            { key: "all", label: "All Posts" },
+            { key: "requests", label: "Need Rides" },
+            { key: "offers", label: "Offering" },
+          ] as { key: Filter; label: string }[]
+        ).map(({ key, label }) => (
           <TouchableOpacity
-            key={f}
+            key={key}
             style={[
-              styles.filterBtn,
+              styles.filterChip,
               {
                 backgroundColor:
-                  filter === f ? colors.primary : colors.secondary,
+                  filter === key ? colors.primary : colors.secondary,
                 borderRadius: colors.radius / 2,
+                borderColor:
+                  filter === key ? colors.primary : colors.border,
               },
             ]}
-            onPress={() => setFilter(f)}
+            onPress={() => setFilter(key)}
           >
             <Text
               style={[
                 styles.filterText,
                 {
                   color:
-                    filter === f ? colors.primaryForeground : colors.mutedForeground,
+                    filter === key
+                      ? colors.primaryForeground
+                      : colors.foreground,
                 },
               ]}
             >
-              {f === "all" ? "All" : f === "requests" ? "Needs Ride" : "Offering"}
+              {label}
             </Text>
           </TouchableOpacity>
         ))}
@@ -73,13 +127,19 @@ export default function FeedScreen() {
 
   const renderEmpty = () => (
     <View style={styles.emptyContainer}>
-      <Feather name="inbox" size={48} color={colors.mutedForeground} />
-      <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
-        Nothing here yet
-      </Text>
-      <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-        Be the first to post a ride request or offer
-      </Text>
+      {isLoading ? (
+        <ActivityIndicator color={colors.primary} size="large" />
+      ) : (
+        <>
+          <Feather name="inbox" size={52} color={colors.mutedForeground} />
+          <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
+            Nothing here yet
+          </Text>
+          <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
+            Be the first to post a ride request or offer in your area
+          </Text>
+        </>
+      )}
     </View>
   );
 
@@ -104,7 +164,14 @@ export default function FeedScreen() {
         />
       )}
       showsVerticalScrollIndicator={false}
-      scrollEnabled={filtered.length > 0}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={handleRefresh}
+          tintColor={colors.primary}
+          colors={[colors.primary]}
+        />
+      }
     />
   );
 }
@@ -112,6 +179,7 @@ export default function FeedScreen() {
 const styles = StyleSheet.create({
   list: {
     paddingHorizontal: 20,
+    flexGrow: 1,
   },
   headerContainer: {
     paddingBottom: 20,
@@ -122,26 +190,48 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   screenSubtitle: {
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: "Inter_400Regular",
-    marginBottom: 18,
+    marginBottom: 16,
+  },
+  statsRow: {
+    flexDirection: "row",
+    gap: 12,
+    marginBottom: 16,
+  },
+  statCard: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 14,
+    paddingHorizontal: 10,
+  },
+  statNum: {
+    fontSize: 28,
+    fontFamily: "Inter_700Bold",
+  },
+  statLabel: {
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+    marginTop: 2,
   },
   filters: {
     flexDirection: "row",
-    gap: 10,
+    gap: 8,
   },
-  filterBtn: {
-    paddingHorizontal: 16,
+  filterChip: {
+    paddingHorizontal: 14,
     paddingVertical: 9,
+    borderWidth: 1.5,
   },
   filterText: {
-    fontSize: 14,
+    fontSize: 13,
     fontFamily: "Inter_600SemiBold",
   },
   emptyContainer: {
     alignItems: "center",
     gap: 12,
     paddingTop: 60,
+    paddingHorizontal: 20,
   },
   emptyTitle: {
     fontSize: 20,

@@ -3,29 +3,37 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 
 interface UserContextValue {
   userName: string;
-  setUserName: (name: string) => void;
+  setUserName: (name: string) => Promise<void>;
   isOnboarded: boolean;
+  isLoading: boolean;
 }
 
-const UserContext = createContext<UserContextValue | null>(null);
+const UserContext = createContext<UserContextValue>({
+  userName: "",
+  setUserName: async () => {},
+  isOnboarded: false,
+  isLoading: true,
+});
 
 const USER_KEY = "community_ride_user";
 
 export function UserProvider({ children }: { children: React.ReactNode }) {
   const [userName, setUserNameState] = useState("");
   const [isOnboarded, setIsOnboarded] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
       try {
         const stored = await AsyncStorage.getItem(USER_KEY);
-        if (stored) {
+        if (stored && stored.trim().length >= 2) {
           setUserNameState(stored);
           setIsOnboarded(true);
         }
+      } catch (e) {
+        // ignore
       } finally {
-        setLoaded(true);
+        setIsLoading(false);
       }
     }
     load();
@@ -37,17 +45,13 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     await AsyncStorage.setItem(USER_KEY, name);
   };
 
-  if (!loaded) return null;
-
   return (
-    <UserContext.Provider value={{ userName, setUserName, isOnboarded }}>
+    <UserContext.Provider value={{ userName, setUserName, isOnboarded, isLoading }}>
       {children}
     </UserContext.Provider>
   );
 }
 
 export function useUser() {
-  const ctx = useContext(UserContext);
-  if (!ctx) throw new Error("useUser must be used within UserProvider");
-  return ctx;
+  return useContext(UserContext);
 }

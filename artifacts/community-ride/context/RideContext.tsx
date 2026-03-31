@@ -23,7 +23,7 @@ export interface Ride {
   createdAt: number;
 }
 
-interface Notification {
+export interface Notification {
   id: string;
   message: string;
   read: boolean;
@@ -33,16 +33,25 @@ interface Notification {
 interface RideContextValue {
   rides: Ride[];
   notifications: Notification[];
-  addRide: (ride: Omit<Ride, "id" | "createdAt">) => void;
-  acceptRide: (rideId: string, userName: string) => void;
+  addRide: (ride: Omit<Ride, "id" | "createdAt">) => Promise<void>;
+  acceptRide: (rideId: string, userName: string) => Promise<void>;
   markAllRead: () => void;
   unreadCount: number;
+  isLoading: boolean;
 }
 
-const RideContext = createContext<RideContextValue | null>(null);
+const RideContext = createContext<RideContextValue>({
+  rides: [],
+  notifications: [],
+  addRide: async () => {},
+  acceptRide: async () => {},
+  markAllRead: () => {},
+  unreadCount: 0,
+  isLoading: true,
+});
 
-const STORAGE_KEY = "community_ride_data";
-const NOTIF_KEY = "community_ride_notifications";
+const STORAGE_KEY = "community_ride_data_v2";
+const NOTIF_KEY = "community_ride_notifications_v2";
 
 function generateId() {
   return Date.now().toString() + Math.random().toString(36).substr(2, 9);
@@ -96,10 +105,25 @@ const SEED_RIDES: Ride[] = [
   },
 ];
 
+const SEED_NOTIFS: Notification[] = [
+  {
+    id: "notif-seed-1",
+    message: "Martha is offering a ride to Central Market at 10:00 AM today",
+    read: false,
+    createdAt: Date.now() - 3600000,
+  },
+  {
+    id: "notif-seed-2",
+    message: "Bob needs a ride to Riverside Clinic tomorrow at 9:00 AM",
+    read: false,
+    createdAt: Date.now() - 7200000,
+  },
+];
+
 export function RideProvider({ children }: { children: React.ReactNode }) {
   const [rides, setRides] = useState<Ride[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
@@ -115,100 +139,105 @@ export function RideProvider({ children }: { children: React.ReactNode }) {
         if (storedNotifs) {
           setNotifications(JSON.parse(storedNotifs));
         } else {
-          const seedNotifs: Notification[] = [
-            {
-              id: "notif-1",
-              message: "Martha offered a ride to Central Market at 10:00 AM",
-              read: false,
-              createdAt: Date.now() - 3600000,
-            },
-            {
-              id: "notif-2",
-              message: "Bob needs a ride to Riverside Clinic tomorrow",
-              read: false,
-              createdAt: Date.now() - 7200000,
-            },
-          ];
-          setNotifications(seedNotifs);
-          await AsyncStorage.setItem(NOTIF_KEY, JSON.stringify(seedNotifs));
+          setNotifications(SEED_NOTIFS);
+          await AsyncStorage.setItem(NOTIF_KEY, JSON.stringify(SEED_NOTIFS));
         }
       } catch (e) {
         setRides(SEED_RIDES);
+        setNotifications(SEED_NOTIFS);
       } finally {
-        setLoaded(true);
+        setIsLoading(false);
       }
     }
     load();
   }, []);
 
-  const saveRides = useCallback(async (updated: Ride[]) => {
+  const persistRides = useCallback(async (updated: Ride[]) => {
     setRides(updated);
-    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    try {
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    } catch (e) {
+      // ignore
+    }
   }, []);
 
-  const saveNotifications = useCallback(async (updated: Notification[]) => {
+  const persistNotifications = useCallback(async (updated: Notification[]) => {
     setNotifications(updated);
-    await AsyncStorage.setItem(NOTIF_KEY, JSON.stringify(updated));
+    try {
+      await AsyncStorage.setItem(NOTIF_KEY, JSON.stringify(updated));
+    } catch (e) {
+      // ignore
+    }
   }, []);
 
   const addRide = useCallback(
-    (ride: Omit<Ride, "id" | "createdAt">) => {
+    async (ride: Omit<Ride, "id" | "createdAt">) => {
       const newRide: Ride = {
         ...ride,
         id: generateId(),
         createdAt: Date.now(),
       };
-      const updated = [newRide, ...rides];
-      saveRides(updated);
+      const updatedRides = [newRide, ...rides];
+      await persistRides(updatedRides);
 
       const notifMsg =
         ride.type === "request"
-          ? `${ride.authorName} needs a ride from ${ride.from} to ${ride.to}`
-          : `${ride.authorName} offered a ride from ${ride.from} to ${ride.to}`;
-      const notif: Notification = {
+          ? `${ride.authorName} needs a ride from ${ride.from} to ${ride.to} on ${ride.date} at ${ride.time}`
+          : `${ride.authorName} is offering a ride from ${ride.from} to ${ride.to} on ${ride.date} at ${ride.time}`;
+
+      const newNotif: Notification = {
         id: generateId(),
         message: notifMsg,
         read: false,
         createdAt: Date.now(),
       };
-      saveNotifications([notif, ...notifications]);
+      await persistNotifications([newNotif, ...notifications]);
     },
-    [rides, notifications, saveRides, saveNotifications]
+    [rides, notifications, persistRides, persistNotifications]
   );
 
   const acceptRide = useCallback(
-    (rideId: string, userName: string) => {
-      const updated = rides.map((r) =>
+    async (rideId: string, userName: string) => {
+      const updatedRides = rides.map((r) =>
         r.id === rideId ? { ...r, acceptedBy: userName } : r
       );
-      saveRides(updated);
+      await persistRides(updatedRides);
 
       const ride = rides.find((r) => r.id === rideId);
       if (ride) {
-        const notif: Notification = {
+        const newNotif: Notification = {
           id: generateId(),
-          message: `${userName} accepted ${ride.authorName}'s ride to ${ride.to}`,
+          message:
+            ride.type === "request"
+              ? `You offered to help ${ride.authorName} get to ${ride.to}`
+              : `You joined ${ride.authorName}'s ride to ${ride.to}`,
           read: false,
           createdAt: Date.now(),
         };
-        saveNotifications([notif, ...notifications]);
+        await persistNotifications([newNotif, ...notifications]);
       }
     },
-    [rides, notifications, saveRides, saveNotifications]
+    [rides, notifications, persistRides, persistNotifications]
   );
 
   const markAllRead = useCallback(() => {
     const updated = notifications.map((n) => ({ ...n, read: true }));
-    saveNotifications(updated);
-  }, [notifications, saveNotifications]);
+    persistNotifications(updated);
+  }, [notifications, persistNotifications]);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  if (!loaded) return null;
-
   return (
     <RideContext.Provider
-      value={{ rides, notifications, addRide, acceptRide, markAllRead, unreadCount }}
+      value={{
+        rides,
+        notifications,
+        addRide,
+        acceptRide,
+        markAllRead,
+        unreadCount,
+        isLoading,
+      }}
     >
       {children}
     </RideContext.Provider>
@@ -216,7 +245,5 @@ export function RideProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function useRides() {
-  const ctx = useContext(RideContext);
-  if (!ctx) throw new Error("useRides must be used within RideProvider");
-  return ctx;
+  return useContext(RideContext);
 }
