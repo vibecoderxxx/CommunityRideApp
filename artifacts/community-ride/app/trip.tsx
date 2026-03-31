@@ -17,7 +17,6 @@ import TripMap from "@/components/TripMap";
 import { CompanionMode, useRides } from "@/context/RideContext";
 import { useUser } from "@/context/UserContext";
 
-
 const SCREEN_W = Dimensions.get("window").width;
 const CARD_W   = Math.min(SCREEN_W - 32, 480);
 const PRIMARY  = "#2d7a4f";
@@ -81,7 +80,7 @@ function StepRow({ done, active, icon, text }: { done: boolean; active: boolean;
 export default function TripScreen() {
   const { rideId } = useLocalSearchParams<{ rideId: string }>();
   const { rides, markTripComplete } = useRides();
-  const { userName } = useUser();
+  const { userName, addPoints, updateStats } = useUser();
   const insets     = useSafeAreaInsets();
 
   const ride = rides.find((r) => r.id === rideId);
@@ -104,8 +103,14 @@ export default function TripScreen() {
     if (phase === 0) setElapsed(etaToPickup);
     if (phase === 2) {
       setElapsed(etaToPickup + etaToDest);
-      // Persist the trip as completed so it appears in "Past" trips
-      if (rideId) markTripComplete(rideId);
+      // Persist completion + award bonus points
+      if (rideId) {
+        markTripComplete(rideId);
+        const bonusPts = isCompanion ? 20 : 15;
+        const bonusWhy = isCompanion ? "Completed a companion trip" : "Completed a trip";
+        addPoints(bonusPts, bonusWhy);
+        updateStats({ tripsCompleted: 1, ...(isCompanion ? { companionTrips: 1 } : {}) });
+      }
     }
   }
 

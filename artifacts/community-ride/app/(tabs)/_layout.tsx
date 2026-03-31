@@ -25,6 +25,10 @@ function NativeTabLayout() {
         <Icon sf={{ default: "list.bullet", selected: "list.bullet" }} />
         <Label>Feed</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="profile">
+        <Icon sf={{ default: "person", selected: "person.fill" }} />
+        <Label>Profile</Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="trips">
         <Icon sf={{ default: "car", selected: "car.fill" }} />
         <Label>My Trips</Label>
@@ -102,6 +106,22 @@ function ClassicTabLayout() {
             ) : (
               <MaterialCommunityIcons
                 name={focused ? "view-list" : "view-list-outline"}
+                size={size + 2}
+                color={color}
+              />
+            ),
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          tabBarLabel: "Profile",
+          tabBarIcon: ({ color, size, focused }) =>
+            isIOS ? (
+              <SymbolView name={focused ? "person.fill" : "person"} tintColor={color} size={size} />
+            ) : (
+              <MaterialCommunityIcons
+                name={focused ? "account-circle" : "account-circle-outline"}
                 size={size + 2}
                 color={color}
               />

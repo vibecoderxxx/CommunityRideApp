@@ -28,7 +28,7 @@ export default function OfferRideScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { addRide } = useRides();
-  const { userName } = useUser();
+  const { userName, addPoints, updateStats } = useUser();
   const scrollRef = useRef<ScrollView>(null);
 
   const [from, setFrom] = useState("");
@@ -72,6 +72,10 @@ export default function OfferRideScreen() {
       seats,
       note: note.trim() || undefined,
     });
+
+    // Award points for offering a ride
+    await addPoints(5, "Offered a ride to the community");
+    await updateStats({ ridesOffered: 1 });
 
     setIsSubmitting(false);
     setSubmitted(true);
