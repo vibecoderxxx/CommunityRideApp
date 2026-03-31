@@ -1,25 +1,30 @@
 import { Redirect } from "expo-router";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 
 import { useUser } from "@/context/UserContext";
-import { useColors } from "@/hooks/useColors";
 
 export default function IndexRedirect() {
   const { isOnboarded, isLoading } = useUser();
-  const colors = useColors();
+  // Safety timeout — if context loading takes > 3s, proceed anyway
+  const [timedOut, setTimedOut] = useState(false);
 
-  if (isLoading) {
+  useEffect(() => {
+    const t = setTimeout(() => setTimedOut(true), 3000);
+    return () => clearTimeout(t);
+  }, []);
+
+  if (isLoading && !timedOut) {
     return (
       <View
         style={{
           flex: 1,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: colors.background,
+          backgroundColor: "#f4f7f4",
         }}
       >
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color="#2d7a4f" />
       </View>
     );
   }
