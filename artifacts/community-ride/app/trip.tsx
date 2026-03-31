@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useMemo, useRef, useState } from "react";
 import {
@@ -14,7 +14,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import TripMap from "@/components/TripMap";
-import { useRides } from "@/context/RideContext";
+import { CompanionMode, useRides } from "@/context/RideContext";
 import { useUser } from "@/context/UserContext";
 
 const SCREEN_W = Dimensions.get("window").width;
@@ -22,6 +22,22 @@ const CARD_W   = Math.min(SCREEN_W - 32, 480);
 const PRIMARY  = "#2d7a4f";
 const ACCENT   = "#e8672a";
 const BG       = "#f4f7f4";
+const COMPANION_BG = "#fff8f0";
+const COMPANION_BORDER = "#fde8cc";
+
+// ── Companion mode meta ──────────────────────────────────────────────────────
+const COMPANION_META: Record<CompanionMode, {
+  icon: string;
+  mcIcon: string;
+  label: string;
+  verb: string;
+  tip: string;
+}> = {
+  car:  { icon: "car",        mcIcon: "car-side",   label: "By Car",         verb: "drive",  tip: "Pick them up in your car and drop them off together." },
+  bus:  { icon: "bus",        mcIcon: "bus",         label: "By Bus",         verb: "take",   tip: "Meet at the stop and ride the bus together." },
+  bike: { icon: "bicycle",    mcIcon: "bicycle",     label: "By Bike",        verb: "cycle",  tip: "Ride alongside them for safety and company." },
+  walk: { icon: "footsteps",  mcIcon: "walk",        label: "On Foot",        verb: "walk",   tip: "Walk together — great for nearby errands." },
+};
 
 // ── Journey phases ──────────────────────────────────────────────────────────
 const phases = [
@@ -105,10 +121,16 @@ export default function TripScreen() {
 
   const riderName = ride.authorName || "your neighbour";
 
-  // Button labels per phase
+  // Companion info
+  const isCompanion = ride.wantsCompanion === true;
+  const companionMeta = isCompanion && ride.companionMode ? COMPANION_META[ride.companionMode] : null;
+  const companionLabel = companionMeta ? companionMeta.label : null;
+
+  // Button labels per phase — companion-aware
+  const actionVerb = companionMeta?.verb ?? "go";
   const buttonCfg: Record<number, { label: string; color: string } | null> = {
     0: { label: `I've arrived at pickup`, color: PRIMARY },
-    1: { label: `${riderName} is in — let's go!`, color: PRIMARY },
+    1: { label: isCompanion ? `Ready — ${actionVerb} together!` : `${riderName} is in — let's go!`, color: PRIMARY },
     2: { label: `We've arrived — trip complete!`, color: ACCENT },
     3: null,
   };
@@ -169,6 +191,65 @@ export default function TripScreen() {
             <Text style={styles.mapsBtnTxt}>Maps</Text>
           </Pressable>
         </View>
+
+        {/* ── Companion details card (only shown if ride has companion mode) ── */}
+        {isCompanion && (
+          <View style={styles.companionCard}>
+            {/* Header row */}
+            <View style={styles.companionHeader}>
+              <View style={styles.companionIconWrap}>
+                <MaterialCommunityIcons
+                  name={(companionMeta?.mcIcon ?? "account-group") as any}
+                  size={22}
+                  color={ACCENT}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.companionTitle}>
+                  Travel Companion Request
+                </Text>
+                <Text style={styles.companionMode}>
+                  {companionMeta?.label ?? "Companion mode"}
+                </Text>
+              </View>
+              {/* Mode badge */}
+              <View style={styles.companionBadge}>
+                <Text style={styles.companionBadgeTxt}>
+                  {companionMeta?.label ?? "Companion"}
+                </Text>
+              </View>
+            </View>
+
+            {/* Divider */}
+            <View style={styles.companionDivider} />
+
+            {/* Tip row */}
+            <View style={styles.companionTipRow}>
+              <Ionicons name="information-circle-outline" size={16} color={ACCENT} />
+              <Text style={styles.companionTip}>
+                {companionMeta?.tip ?? `${riderName} would like a travel companion for this trip.`}
+              </Text>
+            </View>
+
+            {/* What to bring / phase-aware hint */}
+            <View style={styles.companionHintRow}>
+              <Ionicons
+                name={phase < 2 ? "time-outline" : "checkmark-circle-outline"}
+                size={15}
+                color={phase < 2 ? "#888" : PRIMARY}
+              />
+              <Text style={[styles.companionHintTxt, phase >= 2 && { color: PRIMARY }]}>
+                {phase === 0
+                  ? `Head to ${ride.from} — ${riderName} is waiting there`
+                  : phase === 1
+                  ? `${riderName} is ready — ${companionMeta?.verb ?? "go"} together to ${ride.to}`
+                  : phase === 2
+                  ? `Travelling together ${companionMeta?.label?.toLowerCase() ?? ""} to ${ride.to}`
+                  : `Companion trip complete — well done!`}
+              </Text>
+            </View>
+          </View>
+        )}
 
         {/* ── Map ── */}
         <View style={[styles.mapWrap, { width: mapWidth, alignSelf: "center" }]}>
@@ -235,10 +316,32 @@ export default function TripScreen() {
         {/* ── Journey steps ── */}
         <Text style={styles.sectionLabel}>JOURNEY STEPS</Text>
         <View style={styles.stepsCard}>
-          <StepRow done={phase > 0} active={phase === 0} icon="car"      text={`Drive to ${ride.from} (${etaToPickup} min)`} />
-          <StepRow done={phase > 1} active={phase === 1} icon="location" text={`Pick up ${riderName}`} />
-          <StepRow done={phase > 2} active={phase === 2} icon="navigate" text={`Drive to ${ride.to} (${etaToDest} min)`} />
-          <StepRow done={phase > 3} active={phase === 3} icon="checkmark-circle" text="Trip complete!" />
+          <StepRow
+            done={phase > 0}
+            active={phase === 0}
+            icon="car"
+            text={`Head to ${ride.from} to meet ${riderName} (${etaToPickup} min)`}
+          />
+          <StepRow
+            done={phase > 1}
+            active={phase === 1}
+            icon="location"
+            text={isCompanion
+              ? `Meet ${riderName} — travel ${companionLabel?.toLowerCase() ?? "together"} to ${ride.to}`
+              : `${riderName} gets in — set off together`}
+          />
+          <StepRow
+            done={phase > 2}
+            active={phase === 2}
+            icon="navigate"
+            text={`${isCompanion ? "Travelling" : "Driving"} to ${ride.to} (${etaToDest} min)`}
+          />
+          <StepRow
+            done={phase > 3}
+            active={phase === 3}
+            icon="checkmark-circle"
+            text={isCompanion ? "Companion trip complete — great job!" : "Trip complete — great job!"}
+          />
         </View>
 
         {/* ── Action button ── */}
@@ -357,6 +460,81 @@ const styles = StyleSheet.create({
 
   backBtn:    { marginTop: 16, backgroundColor: PRIMARY, borderRadius: 999, paddingHorizontal: 24, paddingVertical: 12 },
   backBtnTxt: { color: "#fff", fontFamily: "Inter_700Bold", fontSize: 15 },
+
+  // ── Companion card ──
+  companionCard: {
+    backgroundColor: COMPANION_BG,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: COMPANION_BORDER,
+    padding: 14,
+    gap: 10,
+  },
+  companionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  companionIconWrap: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "#fde8cc",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  companionTitle: {
+    fontSize: 14,
+    fontFamily: "Inter_700Bold",
+    color: "#1a3a2a",
+  },
+  companionMode: {
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+    color: ACCENT,
+    marginTop: 1,
+  },
+  companionBadge: {
+    backgroundColor: ACCENT,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  companionBadgeTxt: {
+    color: "#fff",
+    fontSize: 11,
+    fontFamily: "Inter_700Bold",
+  },
+  companionDivider: {
+    height: 1,
+    backgroundColor: COMPANION_BORDER,
+  },
+  companionTipRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
+  },
+  companionTip: {
+    flex: 1,
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
+    color: "#555",
+    lineHeight: 19,
+  },
+  companionHintRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    backgroundColor: "#fff",
+    borderRadius: 10,
+    padding: 10,
+  },
+  companionHintTxt: {
+    flex: 1,
+    fontSize: 13,
+    fontFamily: "Inter_500Medium",
+    color: "#777",
+  },
 });
 
 const etaStyles = StyleSheet.create({
