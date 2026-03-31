@@ -17,12 +17,20 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUser } from "@/context/UserContext";
 import { useColors } from "@/hooks/useColors";
 
+const FEATURES = [
+  { icon: "hand-heart",     label: "Ask for a ride when you need one" },
+  { icon: "car-arrow-right",label: "Offer rides when you're heading out" },
+  { icon: "account-group",  label: "Stay connected with your neighbors" },
+];
+
 export default function OnboardingScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { setUserName } = useUser();
   const [name, setName] = useState("");
   const [error, setError] = useState("");
+
+  const canContinue = name.trim().length >= 2;
 
   const handleContinue = async () => {
     const trimmed = name.trim();
@@ -39,180 +47,221 @@ export default function OnboardingScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: colors.background }}
+      style={{ flex: 1, backgroundColor: colors.card }}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <ScrollView
-        contentContainerStyle={[
-          styles.container,
-          {
-            paddingTop: insets.top + (Platform.OS === "web" ? 67 : 40),
-            paddingBottom: insets.bottom + (Platform.OS === "web" ? 34 : 40),
-          },
-        ]}
+        contentContainerStyle={{ flexGrow: 1 }}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
+        {/* ── Green hero ── */}
         <View
           style={[
-            styles.iconCircle,
-            { backgroundColor: colors.primary + "20" },
+            styles.hero,
+            {
+              backgroundColor: colors.primary,
+              paddingTop: insets.top + (Platform.OS === "web" ? 67 : 32),
+            },
           ]}
         >
-          <MaterialCommunityIcons
-            name="car-multiple"
-            size={56}
-            color={colors.primary}
+          {/* Icon ring */}
+          <View style={styles.heroIconWrap}>
+            <MaterialCommunityIcons name="car-multiple" size={52} color={colors.primary} />
+          </View>
+
+          <Text style={styles.heroTitle}>Community{"\n"}Ride</Text>
+          <Text style={styles.heroSub}>
+            Neighbors helping neighbors get{"\n"}where they need to go
+          </Text>
+
+          {/* Curved bottom */}
+          <View
+            style={[styles.heroCurve, { backgroundColor: colors.card }]}
           />
         </View>
 
-        <Text style={[styles.title, { color: colors.foreground }]}>
-          Community Ride
-        </Text>
-        <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-          Neighbors helping neighbors get where they need to go
-        </Text>
-
-        <View style={styles.features}>
-          {[
+        {/* ── White bottom ── */}
+        <View
+          style={[
+            styles.bottom,
             {
-              icon: "hand-heart",
-              label: "Ask for a ride when you need one",
+              backgroundColor: colors.card,
+              paddingBottom: insets.bottom + (Platform.OS === "web" ? 34 : 32),
             },
-            {
-              icon: "car-arrow-right",
-              label: "Offer a ride when you're heading out",
-            },
-            {
-              icon: "account-group",
-              label: "Stay connected with your community",
-            },
-          ].map((f, i) => (
-            <View key={i} style={styles.featureRow}>
-              <View
-                style={[
-                  styles.featureIcon,
-                  { backgroundColor: colors.primary + "15" },
-                ]}
-              >
-                <MaterialCommunityIcons
-                  name={f.icon as any}
-                  size={24}
-                  color={colors.primary}
-                />
+          ]}
+        >
+          {/* Feature list */}
+          <View style={styles.features}>
+            {FEATURES.map((f, i) => (
+              <View key={i} style={styles.featureRow}>
+                <View
+                  style={[
+                    styles.featureIcon,
+                    { backgroundColor: colors.primary + "18" },
+                  ]}
+                >
+                  <MaterialCommunityIcons
+                    name={f.icon as any}
+                    size={20}
+                    color={colors.primary}
+                  />
+                </View>
+                <Text style={[styles.featureText, { color: colors.foreground }]}>
+                  {f.label}
+                </Text>
               </View>
-              <Text
-                style={[styles.featureText, { color: colors.foreground }]}
-              >
-                {f.label}
-              </Text>
-            </View>
-          ))}
-        </View>
+            ))}
+          </View>
 
-        <View style={styles.inputSection}>
+          {/* Divider */}
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+          {/* Name input */}
           <Text style={[styles.inputLabel, { color: colors.foreground }]}>
-            What is your name?
+            What should we call you?
           </Text>
           <Text style={[styles.inputHint, { color: colors.mutedForeground }]}>
-            This helps your neighbors know who you are
+            Your first name — visible to your neighbors
           </Text>
-          <TextInput
-            style={[
-              styles.input,
-              {
-                backgroundColor: colors.card,
-                borderColor: error ? colors.destructive : colors.border,
-                color: colors.foreground,
-                borderRadius: colors.radius,
-              },
-            ]}
-            value={name}
-            onChangeText={(t) => {
-              setName(t);
-              setError("");
-            }}
-            placeholder="Your first name"
-            placeholderTextColor={colors.mutedForeground}
-            autoCapitalize="words"
-            returnKeyType="done"
-            onSubmitEditing={handleContinue}
-            autoFocus={false}
-          />
-          {error ? (
-            <Text style={[styles.error, { color: colors.destructive }]}>
-              {error}
-            </Text>
-          ) : null}
-        </View>
 
-        <TouchableOpacity
-          style={[
-            styles.continueBtn,
-            {
-              backgroundColor: name.trim().length >= 2
-                ? colors.primary
-                : colors.muted,
-              borderRadius: colors.radius,
-            },
-          ]}
-          onPress={handleContinue}
-          activeOpacity={0.8}
-        >
-          <Text
+          <View
             style={[
-              styles.continueBtnText,
+              styles.inputWrap,
               {
-                color: name.trim().length >= 2
-                  ? "#fff"
-                  : colors.mutedForeground,
+                borderColor: error
+                  ? colors.destructive
+                  : canContinue
+                  ? colors.primary
+                  : colors.border,
+                backgroundColor: colors.background,
               },
             ]}
           >
-            Join the Community
+            <Feather
+              name="user"
+              size={20}
+              color={canContinue ? colors.primary : colors.mutedForeground}
+              style={{ marginRight: 12 }}
+            />
+            <TextInput
+              style={[styles.input, { color: colors.foreground }]}
+              value={name}
+              onChangeText={(t) => {
+                setName(t);
+                setError("");
+              }}
+              placeholder="e.g. Martha, Bob, Helen..."
+              placeholderTextColor={colors.mutedForeground}
+              autoCapitalize="words"
+              returnKeyType="done"
+              onSubmitEditing={handleContinue}
+            />
+            {canContinue && (
+              <Feather name="check-circle" size={18} color={colors.success} />
+            )}
+          </View>
+
+          {error ? (
+            <View style={styles.errorRow}>
+              <Feather name="alert-circle" size={13} color={colors.destructive} />
+              <Text style={[styles.errorText, { color: colors.destructive }]}>
+                {error}
+              </Text>
+            </View>
+          ) : null}
+
+          {/* CTA */}
+          <TouchableOpacity
+            style={[
+              styles.cta,
+              {
+                backgroundColor: canContinue ? colors.primary : colors.muted,
+              },
+            ]}
+            onPress={handleContinue}
+            activeOpacity={0.85}
+          >
+            <Text
+              style={[
+                styles.ctaText,
+                {
+                  color: canContinue
+                    ? colors.primaryForeground
+                    : colors.mutedForeground,
+                },
+              ]}
+            >
+              Join the Community
+            </Text>
+            <Feather
+              name="arrow-right"
+              size={20}
+              color={canContinue ? colors.primaryForeground : colors.mutedForeground}
+            />
+          </TouchableOpacity>
+
+          <Text style={[styles.legal, { color: colors.mutedForeground }]}>
+            Free · No account needed · Local only
           </Text>
-          <Feather
-            name="arrow-right"
-            size={22}
-            color={name.trim().length >= 2 ? "#fff" : colors.mutedForeground}
-          />
-        </TouchableOpacity>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    paddingHorizontal: 24,
+  hero: {
     alignItems: "center",
+    paddingHorizontal: 24,
+    paddingBottom: 56,
   },
-  iconCircle: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
+  heroIconWrap: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: "rgba(255,255,255,0.95)",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 24,
+    marginBottom: 20,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.15,
+    shadowRadius: 20,
+    elevation: 8,
   },
-  title: {
-    fontSize: 34,
+  heroTitle: {
+    fontSize: 42,
     fontFamily: "Inter_700Bold",
+    color: "#ffffff",
     textAlign: "center",
-    marginBottom: 10,
+    lineHeight: 48,
+    letterSpacing: -1,
+    marginBottom: 12,
   },
-  subtitle: {
-    fontSize: 17,
+  heroSub: {
+    fontSize: 15,
     fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.82)",
     textAlign: "center",
-    lineHeight: 26,
-    marginBottom: 36,
-    paddingHorizontal: 10,
+    lineHeight: 22,
+  },
+  heroCurve: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 32,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+  },
+  bottom: {
+    paddingHorizontal: 24,
+    paddingTop: 8,
   },
   features: {
-    width: "100%",
     gap: 14,
-    marginBottom: 36,
+    marginBottom: 24,
   },
   featureRow: {
     flexDirection: "row",
@@ -220,53 +269,73 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   featureIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
   featureText: {
     flex: 1,
-    fontSize: 16,
-    fontFamily: "Inter_400Regular",
-    lineHeight: 22,
+    fontSize: 15,
+    fontFamily: "Inter_500Medium",
+    lineHeight: 21,
   },
-  inputSection: {
-    width: "100%",
+  divider: {
+    height: 1,
     marginBottom: 24,
   },
   inputLabel: {
     fontSize: 20,
     fontFamily: "Inter_700Bold",
-    marginBottom: 6,
+    marginBottom: 4,
+    letterSpacing: -0.3,
   },
   inputHint: {
-    fontSize: 14,
+    fontSize: 13,
     fontFamily: "Inter_400Regular",
-    marginBottom: 14,
+    marginBottom: 16,
+  },
+  inputWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 2,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    marginBottom: 8,
   },
   input: {
-    fontSize: 18,
+    flex: 1,
+    fontSize: 17,
     fontFamily: "Inter_500Medium",
-    padding: 18,
-    borderWidth: 2,
   },
-  error: {
-    fontSize: 14,
-    fontFamily: "Inter_400Regular",
-    marginTop: 6,
+  errorRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 4,
   },
-  continueBtn: {
-    width: "100%",
+  errorText: { fontSize: 13, fontFamily: "Inter_400Regular" },
+  cta: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
+    borderRadius: 999,
     paddingVertical: 18,
+    marginTop: 20,
+    marginBottom: 16,
   },
-  continueBtnText: {
-    fontSize: 18,
+  ctaText: {
+    fontSize: 17,
     fontFamily: "Inter_700Bold",
+    letterSpacing: 0.2,
+  },
+  legal: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    textAlign: "center",
   },
 });

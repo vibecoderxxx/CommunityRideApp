@@ -682,7 +682,7 @@ const styles = StyleSheet.create({
   errorRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 },
   errorText: { fontSize: 13, fontFamily: "Inter_400Regular" },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 9, borderWidth: 1.5 },
+  chip: { paddingHorizontal: 14, paddingVertical: 9, borderWidth: 1.5, borderRadius: 999 },
   chipText: { fontSize: 14, fontFamily: "Inter_500Medium" },
   timeScroll: { marginTop: 2 },
   textArea: {
@@ -797,6 +797,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 12,
     paddingVertical: 18,
+    borderRadius: 999,
   },
   submitBtnText: { color: "#fff", fontSize: 18, fontFamily: "Inter_700Bold" },
   successContainer: {

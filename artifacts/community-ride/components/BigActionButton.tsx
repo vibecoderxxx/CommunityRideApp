@@ -33,33 +33,35 @@ export default function BigActionButton({
 
   const handlePress = () => {
     if (Platform.OS !== "web") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     }
-    scale.value = withSpring(0.95, { damping: 15 }, () => {
-      scale.value = withSpring(1, { damping: 15 });
+    scale.value = withSpring(0.96, { damping: 20 }, () => {
+      scale.value = withSpring(1, { damping: 20 });
     });
     onPress();
   };
 
   const bgColor = variant === "primary" ? colors.primary : colors.accent;
-  const textColor = colors.primaryForeground;
 
   return (
     <Animated.View style={animStyle}>
       <TouchableOpacity
-        style={[
-          styles.button,
-          { backgroundColor: bgColor, borderRadius: colors.radius },
-        ]}
+        style={[styles.button, { backgroundColor: bgColor, borderRadius: colors.radius }]}
         onPress={handlePress}
         activeOpacity={0.9}
       >
+        {/* Icon circle */}
         <View style={styles.iconWrap}>{icon}</View>
+
+        {/* Text */}
         <View style={styles.textWrap}>
-          <Text style={[styles.label, { color: textColor }]}>{label}</Text>
-          <Text style={[styles.sublabel, { color: textColor + "cc" }]}>
-            {sublabel}
-          </Text>
+          <Text style={styles.label}>{label}</Text>
+          <Text style={styles.sublabel}>{sublabel}</Text>
+        </View>
+
+        {/* Arrow chip */}
+        <View style={styles.arrow}>
+          <Text style={styles.arrowText}>›</Text>
         </View>
       </TouchableOpacity>
     </Animated.View>
@@ -70,33 +72,49 @@ const styles = StyleSheet.create({
   button: {
     flexDirection: "row",
     alignItems: "center",
-    padding: 22,
-    gap: 18,
+    paddingVertical: 20,
+    paddingHorizontal: 20,
+    gap: 16,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 6,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.18,
+    shadowRadius: 16,
+    elevation: 8,
   },
   iconWrap: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: "rgba(255,255,255,0.2)",
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: "rgba(255,255,255,0.22)",
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
-  textWrap: {
-    flex: 1,
-  },
+  textWrap: { flex: 1 },
   label: {
-    fontSize: 22,
+    fontSize: 20,
     fontFamily: "Inter_700Bold",
+    color: "#fff",
+    letterSpacing: -0.3,
     marginBottom: 3,
   },
   sublabel: {
-    fontSize: 14,
+    fontSize: 13,
     fontFamily: "Inter_400Regular",
-    lineHeight: 20,
+    color: "rgba(255,255,255,0.78)",
+  },
+  arrow: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: "rgba(255,255,255,0.2)",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+  arrowText: {
+    fontSize: 20,
+    color: "#fff",
+    lineHeight: 24,
   },
 });

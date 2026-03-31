@@ -46,42 +46,28 @@ function ClassicTabLayout() {
       screenOptions={{
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.mutedForeground,
-        headerShown: true,
-        headerStyle: {
-          backgroundColor: colors.background,
-        },
-        headerTitleStyle: {
-          fontFamily: "Inter_700Bold",
-          fontSize: 20,
-          color: colors.foreground,
-        },
-        headerShadowVisible: false,
+        headerShown: false,
         tabBarStyle: {
           position: "absolute",
-          backgroundColor: isIOS ? "transparent" : colors.background,
+          backgroundColor: isIOS ? "transparent" : colors.card,
           borderTopWidth: 1,
           borderTopColor: colors.border,
           elevation: 0,
-          height: isWeb ? 84 : 70,
-          paddingBottom: isWeb ? 34 : 10,
+          height: isWeb ? 84 : 72,
+          paddingBottom: isWeb ? 34 : 12,
+          paddingTop: 8,
         },
         tabBarLabelStyle: {
           fontFamily: "Inter_600SemiBold",
-          fontSize: 12,
+          fontSize: 11,
+          letterSpacing: 0.3,
         },
         tabBarBackground: () =>
           isIOS ? (
             <BlurView
-              intensity={100}
-              tint={isDark ? "dark" : "light"}
+              intensity={90}
+              tint={isDark ? "dark" : "systemUltraThinMaterial"}
               style={StyleSheet.absoluteFill}
-            />
-          ) : isWeb ? (
-            <View
-              style={[
-                StyleSheet.absoluteFill,
-                { backgroundColor: colors.background },
-              ]}
             />
           ) : null,
       }}
@@ -89,15 +75,14 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Community Ride",
           tabBarLabel: "Home",
-          tabBarIcon: ({ color, size }) =>
+          tabBarIcon: ({ color, size, focused }) =>
             isIOS ? (
-              <SymbolView name="house.fill" tintColor={color} size={size} />
+              <SymbolView name={focused ? "house.fill" : "house"} tintColor={color} size={size} />
             ) : (
               <MaterialCommunityIcons
-                name="home-variant"
-                size={size}
+                name={focused ? "home-variant" : "home-variant-outline"}
+                size={size + 2}
                 color={color}
               />
             ),
@@ -106,15 +91,14 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="feed"
         options={{
-          title: "Community Feed",
           tabBarLabel: "Feed",
-          tabBarIcon: ({ color, size }) =>
+          tabBarIcon: ({ color, size, focused }) =>
             isIOS ? (
-              <SymbolView name="list.bullet" tintColor={color} size={size} />
+              <SymbolView name={focused ? "list.bullet.rectangle.fill" : "list.bullet.rectangle"} tintColor={color} size={size} />
             ) : (
               <MaterialCommunityIcons
-                name="view-list"
-                size={size}
+                name={focused ? "view-list" : "view-list-outline"}
+                size={size + 2}
                 color={color}
               />
             ),
@@ -123,18 +107,17 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="notifications"
         options={{
-          title: "Notifications",
           tabBarLabel: "Alerts",
           tabBarBadge: unreadCount > 0 ? unreadCount : undefined,
-          tabBarIcon: ({ color, size }) =>
+          tabBarIcon: ({ color, size, focused }) =>
             isIOS ? (
               <SymbolView
-                name={unreadCount > 0 ? "bell.badge.fill" : "bell.fill"}
+                name={unreadCount > 0 ? "bell.badge.fill" : focused ? "bell.fill" : "bell"}
                 tintColor={color}
                 size={size}
               />
             ) : (
-              <Feather name="bell" size={size} color={color} />
+              <Feather name={focused ? "bell" : "bell"} size={size + 2} color={color} />
             ),
         }}
       />
