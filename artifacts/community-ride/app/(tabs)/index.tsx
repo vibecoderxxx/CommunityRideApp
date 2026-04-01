@@ -230,17 +230,8 @@ function LocationField({
   value: string; onChange: (v: string) => void;
   placeholder: string; autoFocus?: boolean;
 }) {
-  // Start open immediately for auto-focused fields; otherwise wait for focus event
-  const [open, setOpen] = useState(!!autoFocus);
+  const [open, setOpen] = useState(false);
   const [q, setQ]       = useState(value);
-
-  // Ensure dropdown opens even if the native autoFocus fires before state is ready
-  useEffect(() => {
-    if (autoFocus) {
-      const t = setTimeout(() => setOpen(true), 120);
-      return () => clearTimeout(t);
-    }
-  }, []);
 
   const suggestions = PLACES.filter(
     (p) => p.toLowerCase().includes(q.toLowerCase()) && p !== q
