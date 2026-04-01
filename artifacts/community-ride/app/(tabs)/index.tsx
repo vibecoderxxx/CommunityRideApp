@@ -181,22 +181,40 @@ const mapStyles = StyleSheet.create({
   locationBarText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#2b2b2b" },
 });
 
-// ── Quick form ────────────────────────────────────────────────────────────────
+// ── Quick form (2-step flow) ──────────────────────────────────────────────────
 type Mode = "request" | "offer";
 
 const TIME_OPTS = ["Now", "30 min", "1 hr", "Tomorrow"];
 
-function QuickForm({ mode, onClose, onSubmit }: { mode: Mode; onClose: () => void; onSubmit: (data: any) => void }) {
-  const [from, setFrom]       = useState("Your location");
-  const [to, setTo]           = useState("");
-  const [timeIdx, setTimeIdx] = useState(0);
-  const [seats, setSeats]     = useState(2);
+function QuickForm({ mode, onClose, onSubmit }: {
+  mode: Mode; onClose: () => void; onSubmit: (data: any) => void;
+}) {
+  const [step, setStep]           = useState<1 | 2>(1);
+  const [from, setFrom]           = useState("Your location");
+  const [to, setTo]               = useState("");
+  const [timeIdx, setTimeIdx]     = useState(0);
+  const [seats, setSeats]         = useState(2);
+  const [note, setNote]           = useState("");
+  const [companion, setCompanion] = useState(false);
 
   const isRequest = mode === "request";
+  const canNext   = to.trim().length > 0;
+
+  const handleBack = () => {
+    if (step === 2) setStep(1);
+    else onClose();
+  };
 
   const handleSubmit = () => {
     if (!to.trim()) return;
-    onSubmit({ from: from.trim() || "Your location", to: to.trim(), time: TIME_OPTS[timeIdx], seats });
+    onSubmit({
+      from: from.trim() || "Your location",
+      to: to.trim(),
+      time: TIME_OPTS[timeIdx],
+      seats,
+      note: note.trim(),
+      wantsCompanion: companion,
+    });
   };
 
   return (
@@ -207,99 +225,157 @@ function QuickForm({ mode, onClose, onSubmit }: { mode: Mode; onClose: () => voi
     >
       {/* Header */}
       <View style={qf.header}>
-        <TouchableOpacity onPress={onClose} style={qf.backBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <TouchableOpacity onPress={handleBack} style={qf.backBtn}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <MaterialCommunityIcons name="arrow-left" size={22} color="#333" />
         </TouchableOpacity>
         <Text style={qf.headerTitle}>
-          {isRequest ? "Need a Ride" : "Give a Ride"}
+          {step === 1
+            ? (isRequest ? "Need a Ride" : "Give a Ride")
+            : "More Details"}
         </Text>
-        <View style={{ width: 36 }} />
+        {/* Step indicator */}
+        <View style={qf.stepDots}>
+          <View style={[qf.dot, step === 1 && qf.dotActive]} />
+          <View style={[qf.dot, step === 2 && qf.dotActive]} />
+        </View>
       </View>
 
-      {/* From */}
-      <Text style={qf.label}>From</Text>
-      <View style={qf.inputRow}>
-        <MaterialCommunityIcons name="map-marker" size={18} color="#2d7a4f" />
-        <TextInput
-          style={qf.input}
-          value={from}
-          onChangeText={setFrom}
-          placeholder="Starting point"
-          placeholderTextColor="#bbb"
-        />
-      </View>
-
-      {/* To */}
-      <Text style={qf.label}>To</Text>
-      <View style={qf.inputRow}>
-        <MaterialCommunityIcons name="map-marker-outline" size={18} color="#e8672a" />
-        <TextInput
-          style={qf.input}
-          value={to}
-          onChangeText={setTo}
-          placeholder={isRequest ? "Where are you going?" : "Destination"}
-          placeholderTextColor="#bbb"
-          autoFocus
-        />
-      </View>
-
-      {/* Time (request) or Seats (offer) */}
-      {isRequest ? (
+      {/* ── Step 1: Route & time/seats ── */}
+      {step === 1 && (
         <>
-          <Text style={qf.label}>When?</Text>
-          <View style={qf.pillRow}>
-            {TIME_OPTS.map((t, i) => (
-              <Pressable
-                key={t}
-                style={[qf.timePill, timeIdx === i && qf.timePillActive]}
-                onPress={() => setTimeIdx(i)}
-              >
-                <Text style={[qf.timePillTxt, timeIdx === i && qf.timePillTxtActive]}>{t}</Text>
-              </Pressable>
-            ))}
+          <Text style={qf.label}>From</Text>
+          <View style={qf.inputRow}>
+            <MaterialCommunityIcons name="map-marker" size={18} color="#2d7a4f" />
+            <TextInput
+              style={qf.input} value={from} onChangeText={setFrom}
+              placeholder="Starting point" placeholderTextColor="#bbb"
+            />
           </View>
-        </>
-      ) : (
-        <>
-          <Text style={qf.label}>Seats available</Text>
-          <View style={qf.pillRow}>
-            {[1, 2, 3, 4].map((n) => (
-              <Pressable
-                key={n}
-                style={[qf.timePill, seats === n && qf.timePillActive]}
-                onPress={() => setSeats(n)}
-              >
-                <Text style={[qf.timePillTxt, seats === n && qf.timePillTxtActive]}>{n}</Text>
-              </Pressable>
-            ))}
+
+          <Text style={qf.label}>To</Text>
+          <View style={qf.inputRow}>
+            <MaterialCommunityIcons name="map-marker-outline" size={18} color="#e8672a" />
+            <TextInput
+              style={qf.input} value={to} onChangeText={setTo}
+              placeholder={isRequest ? "Where are you going?" : "Destination"}
+              placeholderTextColor="#bbb" autoFocus
+            />
           </View>
+
+          {isRequest ? (
+            <>
+              <Text style={qf.label}>When?</Text>
+              <View style={qf.pillRow}>
+                {TIME_OPTS.map((t, i) => (
+                  <Pressable key={t}
+                    style={[qf.timePill, timeIdx === i && qf.timePillActive]}
+                    onPress={() => setTimeIdx(i)}>
+                    <Text style={[qf.timePillTxt, timeIdx === i && qf.timePillTxtActive]}>{t}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </>
+          ) : (
+            <>
+              <Text style={qf.label}>Seats available</Text>
+              <View style={qf.pillRow}>
+                {[1, 2, 3, 4].map((n) => (
+                  <Pressable key={n}
+                    style={[qf.timePill, seats === n && qf.timePillActive]}
+                    onPress={() => setSeats(n)}>
+                    <Text style={[qf.timePillTxt, seats === n && qf.timePillTxtActive]}>{n}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </>
+          )}
+
+          <TouchableOpacity
+            style={[qf.nextBtn, !canNext && { opacity: 0.45 }]}
+            onPress={() => canNext && setStep(2)}
+            disabled={!canNext}
+            activeOpacity={0.82}
+          >
+            <Text style={qf.nextTxt}>Next</Text>
+            <MaterialCommunityIcons name="arrow-right" size={20} color="#fff" />
+          </TouchableOpacity>
         </>
       )}
 
-      {/* Submit */}
-      <TouchableOpacity
-        style={[qf.submitBtn, !to.trim() && { opacity: 0.45 }]}
-        onPress={handleSubmit}
-        disabled={!to.trim()}
-        activeOpacity={0.82}
-      >
-        <MaterialCommunityIcons
-          name={isRequest ? "hand-wave" : "car-arrow-right"}
-          size={20} color="#fff"
-        />
-        <Text style={qf.submitTxt}>
-          {isRequest ? "Request Ride" : "Post Ride"}
-        </Text>
-      </TouchableOpacity>
+      {/* ── Step 2: More details ── */}
+      {step === 2 && (
+        <>
+          {/* Route summary */}
+          <View style={qf.routeSummary}>
+            <View style={qf.routeRow}>
+              <MaterialCommunityIcons name="map-marker" size={16} color="#2d7a4f" />
+              <Text style={qf.routeTxt} numberOfLines={1}>{from || "Your location"}</Text>
+            </View>
+            <View style={qf.routeDivider} />
+            <View style={qf.routeRow}>
+              <MaterialCommunityIcons name="map-marker-outline" size={16} color="#e8672a" />
+              <Text style={qf.routeTxt} numberOfLines={1}>{to}</Text>
+            </View>
+          </View>
 
-      {/* More options */}
-      <TouchableOpacity
-        style={qf.moreLink}
-        onPress={() => { onClose(); router.push(isRequest ? "/request" : "/offer"); }}
-      >
-        <Text style={qf.moreLinkTxt}>More options</Text>
-        <MaterialCommunityIcons name="arrow-right" size={14} color="#2d7a4f" />
-      </TouchableOpacity>
+          {/* Note */}
+          <Text style={qf.label}>Note (optional)</Text>
+          <View style={[qf.inputRow, { alignItems: "flex-start", paddingVertical: 10 }]}>
+            <MaterialCommunityIcons name="pencil-outline" size={18} color="#aaa" style={{ marginTop: 2 }} />
+            <TextInput
+              style={[qf.input, { minHeight: 60 }]}
+              value={note} onChangeText={setNote}
+              placeholder={isRequest
+                ? "Any details for your driver…"
+                : "Any info for passengers…"}
+              placeholderTextColor="#bbb"
+              multiline
+            />
+          </View>
+
+          {/* Request-only: companion toggle */}
+          {isRequest && (
+            <TouchableOpacity style={qf.toggleRow} onPress={() => setCompanion(!companion)}>
+              <View style={qf.toggleLeft}>
+                <MaterialCommunityIcons name="account-heart" size={20} color="#2d7a4f" />
+                <View>
+                  <Text style={qf.toggleTitle}>Need a companion?</Text>
+                  <Text style={qf.toggleSub}>Someone to accompany you on the journey</Text>
+                </View>
+              </View>
+              <View style={[qf.toggle, companion && qf.toggleOn]}>
+                <View style={[qf.toggleThumb, companion && qf.toggleThumbOn]} />
+              </View>
+            </TouchableOpacity>
+          )}
+
+          {/* Offer-only: picking up others */}
+          {!isRequest && (
+            <View style={qf.infoBox}>
+              <MaterialCommunityIcons name="information-outline" size={16} color="#2d7a4f" />
+              <Text style={qf.infoTxt}>
+                Your ride will appear in the community feed for neighbours to join.
+              </Text>
+            </View>
+          )}
+
+          {/* Submit */}
+          <TouchableOpacity
+            style={qf.submitBtn}
+            onPress={handleSubmit}
+            activeOpacity={0.82}
+          >
+            <MaterialCommunityIcons
+              name={isRequest ? "hand-wave" : "car-arrow-right"}
+              size={20} color="#fff"
+            />
+            <Text style={qf.submitTxt}>
+              {isRequest ? "Post Request" : "Post Ride"}
+            </Text>
+          </TouchableOpacity>
+        </>
+      )}
     </ScrollView>
   );
 }
@@ -315,9 +391,10 @@ const qf = StyleSheet.create({
     backgroundColor: "#f0f0f0",
     alignItems: "center", justifyContent: "center",
   },
-  headerTitle: {
-    fontSize: 18, fontFamily: "Inter_700Bold", color: "#1a1a1a",
-  },
+  headerTitle: { fontSize: 18, fontFamily: "Inter_700Bold", color: "#1a1a1a" },
+  stepDots: { flexDirection: "row", gap: 6, alignItems: "center", width: 36, justifyContent: "flex-end" },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#d9d9d9" },
+  dotActive: { backgroundColor: "#2d7a4f", width: 18 },
   label: {
     fontSize: 12, fontFamily: "Inter_600SemiBold",
     color: "#888", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.6,
@@ -329,29 +406,62 @@ const qf = StyleSheet.create({
     paddingVertical: 12, marginBottom: 16,
   },
   input: {
-    flex: 1, fontSize: 15, fontFamily: "Inter_400Regular",
-    color: "#1a1a1a",
+    flex: 1, fontSize: 15, fontFamily: "Inter_400Regular", color: "#1a1a1a",
     ...(Platform.OS === "web" ? { outlineStyle: "none" } as any : {}),
   },
   pillRow: { flexDirection: "row", gap: 8, marginBottom: 20, flexWrap: "wrap" },
   timePill: {
     paddingHorizontal: 18, paddingVertical: 9,
-    borderRadius: 999, borderWidth: 1.5, borderColor: "#e0e0e0",
-    backgroundColor: "#fff",
+    borderRadius: 999, borderWidth: 1.5, borderColor: "#e0e0e0", backgroundColor: "#fff",
   },
   timePillActive: { backgroundColor: "#2d7a4f", borderColor: "transparent" },
   timePillTxt: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#555" },
   timePillTxtActive: { color: "#fff" },
+  // Step 1 → Next button
+  nextBtn: {
+    flexDirection: "row", alignItems: "center", justifyContent: "center",
+    gap: 8, backgroundColor: "#2d7a4f",
+    borderRadius: 999, paddingVertical: 16, marginBottom: 12,
+  },
+  nextTxt: { fontSize: 16, fontFamily: "Inter_700Bold", color: "#fff" },
+  // Step 2 route summary
+  routeSummary: {
+    backgroundColor: "#f0f4f0", borderRadius: 14,
+    paddingHorizontal: 14, paddingVertical: 10, marginBottom: 20,
+  },
+  routeRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
+  routeDivider: { height: 1, backgroundColor: "#e0e8e0", marginVertical: 2, marginLeft: 24 },
+  routeTxt: { fontSize: 14, fontFamily: "Inter_400Regular", color: "#333", flex: 1 },
+  // Companion toggle
+  toggleRow: {
+    flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+    backgroundColor: "#f0f4f0", borderRadius: 14,
+    paddingHorizontal: 14, paddingVertical: 14, marginBottom: 20,
+  },
+  toggleLeft: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
+  toggleTitle: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: "#1a1a1a" },
+  toggleSub: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#888", marginTop: 2, maxWidth: 210 },
+  toggle: {
+    width: 44, height: 26, borderRadius: 13,
+    backgroundColor: "#ddd", justifyContent: "center", padding: 2,
+  },
+  toggleOn: { backgroundColor: "#2d7a4f" },
+  toggleThumb: { width: 22, height: 22, borderRadius: 11, backgroundColor: "#fff" },
+  toggleThumbOn: { alignSelf: "flex-end" },
+  // Info box (offer)
+  infoBox: {
+    flexDirection: "row", alignItems: "flex-start", gap: 8,
+    backgroundColor: "#e6f5ed", borderRadius: 12,
+    paddingHorizontal: 14, paddingVertical: 12, marginBottom: 20,
+  },
+  infoTxt: { flex: 1, fontSize: 13, fontFamily: "Inter_400Regular", color: "#2d7a4f", lineHeight: 18 },
+  // Submit
   submitBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center",
     gap: 8, backgroundColor: "#2d7a4f",
     borderRadius: 999, paddingVertical: 16, marginBottom: 12,
   },
   submitTxt: { fontSize: 16, fontFamily: "Inter_700Bold", color: "#fff" },
-  moreLink: {
-    flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4,
-  },
-  moreLinkTxt: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#2d7a4f" },
 });
 
 // ── Home screen ───────────────────────────────────────────────────────────────
@@ -382,7 +492,10 @@ export default function HomeScreen() {
     }).start(() => setMode(null));
   };
 
-  const handleSubmit = async (data: { from: string; to: string; time: string; seats: number }) => {
+  const handleSubmit = async (data: {
+    from: string; to: string; time: string; seats: number;
+    note?: string; wantsCompanion?: boolean;
+  }) => {
     const isRequest = mode === "request";
     const today = new Date();
     const dateStr = today.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
@@ -399,6 +512,8 @@ export default function HomeScreen() {
       date: dateStr,
       time: timeStr,
       seats: isRequest ? undefined : data.seats,
+      note: data.note || undefined,
+      wantsCompanion: data.wantsCompanion || false,
     });
 
     const pts = isRequest ? 5 : 5;
@@ -478,7 +593,7 @@ export default function HomeScreen() {
               </View>
 
               <TouchableOpacity
-                style={[styles.searchBar, { marginTop: 10 }]}
+                style={[styles.searchBar, { marginTop: 10, marginBottom: 20 }]}
                 onPress={() => openSheet("request")}
                 activeOpacity={0.85}
               >
