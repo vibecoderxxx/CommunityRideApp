@@ -1,28 +1,200 @@
 import { MaterialCommunityIcons, Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
-import React, { useState } from "react";
-import Svg, { Circle, Ellipse, Path, Rect, G } from "react-native-svg";
+import React, { useEffect, useRef, useState } from "react";
+import Svg, {
+  Circle,
+  Ellipse,
+  Path,
+  Rect,
+  G,
+  Defs,
+  LinearGradient,
+  Stop,
+} from "react-native-svg";
 import {
-  ActivityIndicator,
+  Animated,
+  Dimensions,
+  Easing,
   Platform,
   Pressable,
-  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import BigActionButton from "@/components/BigActionButton";
 import RideCard from "@/components/RideCard";
 import { useRides } from "@/context/RideContext";
 import { useUser } from "@/context/UserContext";
 import { useColors } from "@/hooks/useColors";
 
+const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
+const MAP_H = Math.round(SCREEN_H * 0.52);
+
 type NearbyTab = "requests" | "offers";
 
+// ── Neighbourhood map ─────────────────────────────────────────────────────────
+function HomeMap({ rideCount }: { rideCount: number }) {
+  const W = SCREEN_W;
+  const H = MAP_H;
+  const pulse = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, {
+          toValue: 1,
+          duration: 1200,
+          easing: Easing.out(Easing.ease),
+          useNativeDriver: false,
+        }),
+        Animated.timing(pulse, {
+          toValue: 0,
+          duration: 1200,
+          easing: Easing.in(Easing.ease),
+          useNativeDriver: false,
+        }),
+      ])
+    ).start();
+  }, []);
+
+  const pulseR = pulse.interpolate({ inputRange: [0, 1], outputRange: [18, 34] });
+  const pulseO = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0] });
+
+  // User dot position
+  const UX = W * 0.5;
+  const UY = H * 0.54;
+
+  // Nearby ride markers
+  const markers = [
+    { x: W * 0.18, y: H * 0.3,  icon: "car",    color: "#2d7a4f" },
+    { x: W * 0.72, y: H * 0.22, icon: "car",    color: "#2d7a4f" },
+    { x: W * 0.85, y: H * 0.44, icon: "car",    color: "#2d7a4f" },
+    { x: W * 0.28, y: H * 0.58, icon: "hand",   color: "#e8672a" },
+    { x: W * 0.78, y: H * 0.62, icon: "hand",   color: "#e8672a" },
+    { x: W * 0.55, y: H * 0.18, icon: "car",    color: "#2d7a4f" },
+  ].slice(0, Math.max(3, rideCount));
+
+  return (
+    <View style={{ width: W, height: H }}>
+      <Svg width={W} height={H} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <LinearGradient id="mapBg" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#daeee4" />
+            <Stop offset="1" stopColor="#cde8d8" />
+          </LinearGradient>
+        </Defs>
+
+        {/* Background */}
+        <Rect x="0" y="0" width={W} height={H} fill="url(#mapBg)" />
+
+        {/* Parks / green blocks */}
+        <Rect x={W*0.02}  y={H*0.05} width={W*0.22} height={H*0.18} rx="6" fill="#a8d5b5" opacity="0.7" />
+        <Rect x={W*0.68}  y={H*0.08} width={W*0.18} height={H*0.14} rx="6" fill="#a8d5b5" opacity="0.7" />
+        <Rect x={W*0.3}   y={H*0.72} width={W*0.15} height={H*0.12} rx="6" fill="#a8d5b5" opacity="0.6" />
+
+        {/* Building blocks */}
+        <Rect x={W*0.04}  y={H*0.3}  width={W*0.1}  height={H*0.12} rx="3" fill="#c8ddd0" opacity="0.6" />
+        <Rect x={W*0.16}  y={H*0.28} width={W*0.08} height={H*0.09} rx="3" fill="#b8cfc7" opacity="0.6" />
+        <Rect x={W*0.6}   y={H*0.3}  width={W*0.12} height={H*0.14} rx="3" fill="#c8ddd0" opacity="0.6" />
+        <Rect x={W*0.78}  y={H*0.55} width={W*0.09} height={H*0.1}  rx="3" fill="#b8cfc7" opacity="0.6" />
+        <Rect x={W*0.06}  y={H*0.62} width={W*0.11} height={H*0.14} rx="3" fill="#c8ddd0" opacity="0.55" />
+
+        {/* Horizontal streets */}
+        <Rect x="0" y={H*0.15} width={W} height={10} fill="#fff" opacity="0.7" />
+        <Rect x="0" y={H*0.37} width={W} height={10} fill="#fff" opacity="0.7" />
+        <Rect x="0" y={H*0.58} width={W} height={10} fill="#fff" opacity="0.7" />
+        <Rect x="0" y={H*0.76} width={W} height={8}  fill="#fff" opacity="0.6" />
+
+        {/* Vertical streets */}
+        <Rect x={W*0.14} y="0" width={10} height={H} fill="#fff" opacity="0.7" />
+        <Rect x={W*0.38} y="0" width={10} height={H} fill="#fff" opacity="0.7" />
+        <Rect x={W*0.62} y="0" width={10} height={H} fill="#fff" opacity="0.7" />
+        <Rect x={W*0.84} y="0" width={10} height={H} fill="#fff" opacity="0.65" />
+
+        {/* Street labels */}
+        {([
+          { x: W*0.17, y: H*0.12,  label: "Oak St" },
+          { x: W*0.42, y: H*0.12,  label: "Maple Ave" },
+          { x: W*0.65, y: H*0.12,  label: "High St" },
+          { x: W*0.04, y: H*0.34,  label: "Mill Rd" },
+          { x: W*0.04, y: H*0.55,  label: "Park Ln" },
+        ] as { x:number; y:number; label:string }[]).map((s) => (
+          <G key={s.label}>
+            <Rect x={s.x-2} y={s.y-11} width={s.label.length*6.5} height={14} rx="3" fill="rgba(255,255,255,0.75)" />
+          </G>
+        ))}
+      </Svg>
+
+      {/* Street label text (native layer) */}
+      {[
+        { x: W*0.17, y: H*0.10,  label: "Oak St" },
+        { x: W*0.42, y: H*0.10,  label: "Maple Ave" },
+        { x: W*0.65, y: H*0.10,  label: "High St" },
+        { x: W*0.03, y: H*0.32,  label: "Mill Rd", rotate: true },
+        { x: W*0.03, y: H*0.53,  label: "Park Ln", rotate: true },
+      ].map((s) => (
+        <Text
+          key={s.label}
+          style={[
+            styles.streetLabel,
+            { position: "absolute", left: s.x, top: s.y },
+          ]}
+        >
+          {s.label}
+        </Text>
+      ))}
+
+      {/* Ride markers */}
+      {markers.map((m, i) => (
+        <View
+          key={i}
+          style={[
+            styles.marker,
+            { left: m.x - 20, top: m.y - 20, borderColor: m.color },
+          ]}
+        >
+          <MaterialCommunityIcons
+            name={m.icon === "car" ? "car-side" : "hand-wave"}
+            size={18}
+            color={m.color}
+          />
+        </View>
+      ))}
+
+      {/* Pulsing ring (Animated) */}
+      <Animated.View
+        style={[
+          styles.pulse,
+          {
+            left: UX - 34,
+            top: UY - 34,
+            width: 68,
+            height: 68,
+            borderRadius: 34,
+            opacity: pulseO,
+          },
+        ]}
+      />
+
+      {/* User dot */}
+      <View style={[styles.userDot, { left: UX - 11, top: UY - 11 }]}>
+        <View style={styles.userDotInner} />
+      </View>
+
+      {/* Location label overlay (top-center) */}
+      <View style={styles.locationBar}>
+        <MaterialCommunityIcons name="navigation" size={14} color="#2d7a4f" />
+        <Text style={styles.locationBarText}>Your location</Text>
+      </View>
+    </View>
+  );
+}
+
+// ── Home screen ───────────────────────────────────────────────────────────────
 export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -30,354 +202,446 @@ export default function HomeScreen() {
   const { userName, points, addPoints, updateStats } = useUser();
   const [nearbyTab, setNearbyTab] = useState<NearbyTab>("requests");
 
-  const recentRequests = rides.filter((r) => r.type === "request").slice(0, 4);
-  const recentOffers   = rides.filter((r) => r.type === "offer").slice(0, 4);
+  const recentRequests = rides.filter((r) => r.type === "request").slice(0, 3);
+  const recentOffers   = rides.filter((r) => r.type === "offer").slice(0, 3);
   const displayed      = nearbyTab === "requests" ? recentRequests : recentOffers;
-
-  const topPad    = (Platform.OS === "web" ? 67 : insets.top) + 20;
-  const bottomPad = (Platform.OS === "web" ? 34 : insets.bottom) + 88;
-
-  const getGreeting = () => {
-    const h = new Date().getHours();
-    if (h < 12) return "Good morning";
-    if (h < 17) return "Good afternoon";
-    return "Good evening";
-  };
 
   const handleAccept = async (rideId: string) => {
     const ride = rides.find((r) => r.id === rideId);
     await acceptRide(rideId, userName);
     if (ride) {
       const isCompanion = ride.wantsCompanion;
-      const pts  = isCompanion ? 20 : ride.type === "request" ? 10 : 5;
-      const why  = isCompanion ? "Accepted a companion request" : ride.type === "request" ? "Helped a neighbour" : "Joined a ride";
+      const pts = isCompanion ? 20 : ride.type === "request" ? 10 : 5;
+      const why = isCompanion
+        ? "Accepted a companion request"
+        : ride.type === "request"
+        ? "Helped a neighbour"
+        : "Joined a ride";
       await addPoints(pts, why);
       await updateStats({ ridesHelped: 1 });
     }
   };
 
+  const topPad = Platform.OS === "web" ? 67 : insets.top;
+  const bottomPad = (Platform.OS === "web" ? 34 : insets.bottom) + 88;
+
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.background }}
-      contentContainerStyle={[styles.scroll, { paddingTop: topPad, paddingBottom: bottomPad }]}
-      showsVerticalScrollIndicator={false}
-      refreshControl={<RefreshControl refreshing={false} tintColor={colors.primary} />}
-    >
-      {/* ── Greeting + points pill ── */}
-      <View style={styles.greetingRow}>
-        <View style={styles.greetingBlock}>
-          <Text style={[styles.greetingLine, { color: colors.mutedForeground }]}>
-            {getGreeting()}
-          </Text>
-          <Text style={[styles.greetingName, { color: colors.foreground }]}>
-            {userName || "Neighbor"} 👋
-          </Text>
-        </View>
-        {/* Points badge — taps to profile */}
+    <View style={{ flex: 1, backgroundColor: "#cde8d8" }}>
+      {/* ── Map layer ── */}
+      <View style={styles.mapWrap}>
+        <HomeMap rideCount={rides.length} />
+
+        {/* Points badge floating top-right on map */}
         <Pressable
-          style={styles.pointsBadge}
+          style={[styles.pointsBadge, { top: topPad + 12 }]}
           onPress={() => router.push("/(tabs)/profile" as any)}
         >
-          <MaterialCommunityIcons name="star-circle" size={18} color="#d4a017" />
+          <MaterialCommunityIcons name="star-circle" size={16} color="#d4a017" />
           <Text style={styles.pointsBadgeTxt}>{points} pts</Text>
         </Pressable>
       </View>
 
-      {/* ── Hero banner ── */}
-      <View style={[styles.hero, { borderRadius: colors.radius + 4 }]}>
-        <View style={styles.heroBgCircle} />
-        <View style={styles.heroContent}>
-          <View style={styles.heroTagPill}>
-            <Text style={styles.heroTag}>🌿 Community Ride</Text>
-          </View>
-          <Text style={styles.heroTitle}>Getting there,{"\n"}together</Text>
-          <Text style={styles.heroSub}>
-            Your neighbours are here to help — ask or offer a ride today
-          </Text>
+      {/* ── Bottom sheet ── */}
+      <ScrollView
+        style={styles.sheet}
+        contentContainerStyle={{ paddingBottom: bottomPad }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* Drag handle */}
+        <View style={styles.handle} />
+
+        {/* Greeting */}
+        <Text style={styles.greeting}>
+          Hello, {userName || "Neighbour"}! 👋
+        </Text>
+
+        {/* Action cards */}
+        <View style={styles.cardRow}>
+          <TouchableOpacity
+            style={[styles.actionCard, styles.actionCardLeft]}
+            onPress={() => router.push("/request")}
+            activeOpacity={0.88}
+          >
+            <View style={[styles.actionIconWrap, { backgroundColor: "#fff0e8" }]}>
+              <MaterialCommunityIcons name="hand-wave" size={32} color="#e8672a" />
+            </View>
+            <Text style={styles.actionTitle}>Need a Ride</Text>
+            <Text style={styles.actionSub}>Ask a neighbour for help</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.actionCard, styles.actionCardRight]}
+            onPress={() => router.push("/offer")}
+            activeOpacity={0.88}
+          >
+            <View style={[styles.actionIconWrap, { backgroundColor: "#e6f5ed" }]}>
+              <MaterialCommunityIcons name="car-arrow-right" size={32} color="#2d7a4f" />
+            </View>
+            <Text style={styles.actionTitle}>Give a Ride</Text>
+            <Text style={styles.actionSub}>Share your journey</Text>
+          </TouchableOpacity>
         </View>
-        <View style={styles.heroIllustration}>
-          <HeroIllustration />
-        </View>
-      </View>
 
-      {/* ── Action buttons ── */}
-      <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>
-        WHAT WOULD YOU LIKE TO DO?
-      </Text>
-
-      <View style={styles.actions}>
-        <BigActionButton
-          label="I Need a Ride"
-          sublabel="Ask a neighbor for help"
-          icon={<MaterialCommunityIcons name="hand-wave" size={28} color="#fff" />}
-          onPress={() => router.push("/request")}
-          variant="accent"
-        />
-        <BigActionButton
-          label="I Can Give a Ride"
-          sublabel="Share your journey"
-          icon={<MaterialCommunityIcons name="car-arrow-right" size={28} color="#fff" />}
-          onPress={() => router.push("/offer")}
-          variant="primary"
-        />
-      </View>
-
-      {/* ── Nearby section header ── */}
-      <View style={styles.nearbyHeader}>
-        <Text style={[styles.nearbyTitle, { color: colors.foreground }]}>Nearby</Text>
+        {/* Search bar */}
         <TouchableOpacity
-          onPress={() => router.push("/(tabs)/feed")}
-          style={[styles.seeAllPill, { backgroundColor: colors.secondary }]}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          style={styles.searchBar}
+          onPress={() => router.push("/request")}
+          activeOpacity={0.85}
         >
-          <Text style={[styles.seeAllText, { color: colors.primary }]}>See all</Text>
-          <Feather name="arrow-right" size={13} color={colors.primary} />
+          <MaterialCommunityIcons name="magnify" size={20} color="#2d7a4f" />
+          <Text style={styles.searchPlaceholder}>Where are you going?</Text>
         </TouchableOpacity>
-      </View>
 
-      {/* ── Pill tab switcher ── */}
-      <View style={styles.pillRow}>
-        <NearbyPill
-          label="Requests"
-          icon="hand-wave"
-          count={recentRequests.length}
-          active={nearbyTab === "requests"}
-          activeColor="#3d3d3d"
-          onPress={() => setNearbyTab("requests")}
-        />
-        <NearbyPill
-          label="Available Rides"
-          icon="car-arrow-right"
-          count={recentOffers.length}
-          active={nearbyTab === "offers"}
-          activeColor="#3d3d3d"
-          onPress={() => setNearbyTab("offers")}
-        />
-      </View>
+        {/* ── Nearby section ── */}
+        <View style={styles.nearbyHeader}>
+          <Text style={styles.nearbyTitle}>Nearby</Text>
+          <TouchableOpacity
+            onPress={() => router.push("/(tabs)/feed")}
+            style={styles.seeAllPill}
+          >
+            <Text style={styles.seeAllText}>See all</Text>
+            <Feather name="arrow-right" size={13} color="#2d7a4f" />
+          </TouchableOpacity>
+        </View>
 
-      {/* ── Cards ── */}
-      {isLoading ? (
-        <ActivityIndicator color={colors.primary} style={{ marginVertical: 24 }} />
-      ) : displayed.length === 0 ? (
-        <EmptyCard
-          icon={nearbyTab === "requests" ? "inbox" : "map"}
-          text={nearbyTab === "requests" ? "No ride requests nearby yet" : "No rides available yet"}
-          colors={colors}
-        />
-      ) : (
-        displayed.map((ride) => (
-          <RideCard
-            key={ride.id}
-            ride={ride}
-            currentUser={userName}
-            onAccept={handleAccept}
+        {/* Pill switcher */}
+        <View style={styles.pillRow}>
+          <NearbyPill
+            label="Requests"
+            icon="hand-wave"
+            count={recentRequests.length}
+            active={nearbyTab === "requests"}
+            onPress={() => setNearbyTab("requests")}
           />
-        ))
-      )}
-    </ScrollView>
+          <NearbyPill
+            label="Available Rides"
+            icon="car-arrow-right"
+            count={recentOffers.length}
+            active={nearbyTab === "offers"}
+            onPress={() => setNearbyTab("offers")}
+          />
+        </View>
+
+        {/* Cards */}
+        {isLoading ? null : displayed.length === 0 ? (
+          <View style={styles.emptyCard}>
+            <Feather name="inbox" size={24} color="#a0a0a0" />
+            <Text style={styles.emptyText}>
+              {nearbyTab === "requests"
+                ? "No ride requests nearby yet"
+                : "No rides available yet"}
+            </Text>
+          </View>
+        ) : (
+          displayed.map((ride) => (
+            <RideCard
+              key={ride.id}
+              ride={ride}
+              currentUser={userName}
+              onAccept={handleAccept}
+            />
+          ))
+        )}
+      </ScrollView>
+    </View>
   );
 }
 
-// ── Pill tab ──────────────────────────────────────────────────────────────────
+// ── Pill ──────────────────────────────────────────────────────────────────────
 function NearbyPill({
-  label, icon, count, active, activeColor, onPress,
+  label, icon, count, active, onPress,
 }: {
-  label: string; icon: string; count: number; active: boolean; activeColor: string; onPress: () => void;
+  label: string; icon: string; count: number; active: boolean; onPress: () => void;
 }) {
   return (
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [
-        pillStyles.pill,
-        active && { ...pillStyles.pillActive, backgroundColor: activeColor },
+        styles.pill,
+        active && styles.pillActive,
         pressed && { opacity: 0.85 },
       ]}
     >
       <MaterialCommunityIcons
         name={icon as any}
-        size={15}
+        size={14}
         color={active ? "#fff" : "#666"}
       />
-      <Text style={[pillStyles.txt, active && pillStyles.txtActive]}>{label}</Text>
+      <Text style={[styles.pillTxt, active && styles.pillTxtActive]}>
+        {label}
+      </Text>
       {count > 0 && (
-        <View style={[pillStyles.badge, active && pillStyles.badgeActive]}>
-          <Text style={[pillStyles.badgeTxt, active && pillStyles.badgeTxtActive]}>{count}</Text>
+        <View style={[styles.pillBadge, active && styles.pillBadgeActive]}>
+          <Text style={[styles.pillBadgeTxt, active && styles.pillBadgeTxtActive]}>
+            {count}
+          </Text>
         </View>
       )}
     </Pressable>
   );
 }
 
-const pillStyles = StyleSheet.create({
-  pill:        { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 11, borderRadius: 999, backgroundColor: "#fff", borderWidth: 1.5, borderColor: "#e0e0e0" },
-  pillActive:  { borderColor: "transparent" },
-  txt:         { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#666" },
-  txtActive:   { color: "#fff" },
-  badge:       { backgroundColor: "#eee", borderRadius: 999, minWidth: 18, height: 18, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
-  badgeActive: { backgroundColor: "rgba(255,255,255,0.28)" },
-  badgeTxt:    { fontSize: 10, fontFamily: "Inter_700Bold", color: "#555" },
-  badgeTxtActive: { color: "#fff" },
-});
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-function SectionHeader({ title, onSeeAll, colors, style }: { title: string; onSeeAll: () => void; colors: any; style?: any }) {
-  return (
-    <View style={[styles.sectionHeader, style]}>
-      <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{title}</Text>
-      <TouchableOpacity
-        onPress={onSeeAll}
-        style={[styles.seeAllPill, { backgroundColor: colors.secondary }]}
-        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-      >
-        <Text style={[styles.seeAllText, { color: colors.primary }]}>See all</Text>
-        <Feather name="arrow-right" size={13} color={colors.primary} />
-      </TouchableOpacity>
-    </View>
-  );
-}
-
-function EmptyCard({ icon, text, colors }: { icon: string; text: string; colors: any }) {
-  return (
-    <View style={[styles.emptyCard, { backgroundColor: colors.card, borderRadius: colors.radius, borderColor: colors.border }]}>
-      <Feather name={icon as any} size={26} color={colors.mutedForeground} />
-      <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>{text}</Text>
-    </View>
-  );
-}
-
-function HeroIllustration() {
-  return (
-    <Svg width={132} height={148} viewBox="0 0 132 148">
-      {/* Sky */}
-      <Rect x="0" y="0" width="132" height="95" fill="#d6f0e4" />
-
-      {/* Sun */}
-      <Circle cx="110" cy="20" r="15" fill="#ffd166" opacity="0.9" />
-      <G stroke="#ffd166" strokeWidth="1.8" opacity="0.55" strokeLinecap="round">
-        <Path d="M110 1 L110 5" />
-        <Path d="M110 35 L110 39" />
-        <Path d="M91 20 L87 20" />
-        <Path d="M129 20 L133 20" />
-        <Path d="M96 6 L93 9" />
-        <Path d="M124 34 L121 31" />
-        <Path d="M124 6 L121 9" />
-        <Path d="M96 34 L93 31" />
-      </G>
-
-      {/* Clouds */}
-      <G opacity="0.88">
-        <Circle cx="22" cy="24" r="9" fill="white" />
-        <Circle cx="33" cy="19" r="11" fill="white" />
-        <Circle cx="44" cy="24" r="8" fill="white" />
-      </G>
-      <G opacity="0.65">
-        <Circle cx="65" cy="31" r="5.5" fill="white" />
-        <Circle cx="74" cy="28" r="6.5" fill="white" />
-        <Circle cx="83" cy="31" r="5" fill="white" />
-      </G>
-
-      {/* Hills */}
-      <Path d="M0 88 Q32 68 66 78 Q100 88 132 72 L132 148 L0 148 Z" fill="#52986a" />
-      <Path d="M0 100 Q38 90 70 96 Q104 102 132 92 L132 148 L0 148 Z" fill="#3d7c55" />
-
-      {/* Road */}
-      <Rect x="0" y="104" width="132" height="18" fill="#7eaa90" />
-      {/* Road centre dashes */}
-      <Rect x="8"  y="112" width="14" height="2" rx="1" fill="rgba(255,255,255,0.55)" />
-      <Rect x="31" y="112" width="14" height="2" rx="1" fill="rgba(255,255,255,0.55)" />
-      <Rect x="54" y="112" width="14" height="2" rx="1" fill="rgba(255,255,255,0.55)" />
-      <Rect x="77" y="112" width="14" height="2" rx="1" fill="rgba(255,255,255,0.55)" />
-      <Rect x="100" y="112" width="14" height="2" rx="1" fill="rgba(255,255,255,0.55)" />
-
-      {/* Tree trunk */}
-      <Rect x="8" y="80" width="5" height="26" rx="2" fill="#7a5c3a" />
-      {/* Tree canopy layers */}
-      <Circle cx="10" cy="68" r="14" fill="#2d6e44" />
-      <Circle cx="4"  cy="74" r="10" fill="#2d6e44" />
-      <Circle cx="17" cy="74" r="11" fill="#389658" />
-
-      {/* Car shadow */}
-      <Ellipse cx="74" cy="109" rx="32" ry="5" fill="rgba(0,0,0,0.12)" />
-
-      {/* Car body */}
-      <Rect x="42" y="88" width="68" height="22" rx="7" fill="#2d7a4f" />
-      {/* Car cabin */}
-      <Rect x="50" y="76" width="48" height="22" rx="7" fill="#236140" />
-      {/* Windscreen */}
-      <Rect x="54" y="79" width="17" height="14" rx="3" fill="#a8d8c0" opacity="0.85" />
-      {/* Rear window */}
-      <Rect x="75" y="79" width="16" height="14" rx="3" fill="#a8d8c0" opacity="0.85" />
-      {/* Driver head in windscreen */}
-      <Circle cx="62" cy="82" r="5" fill="#1c4f34" opacity="0.5" />
-      {/* Headlights */}
-      <Rect x="107" y="94" width="6" height="4" rx="1.5" fill="#ffeaa7" />
-      {/* Rear lights */}
-      <Rect x="40" y="94" width="5" height="4" rx="1.5" fill="#e85d5d" />
-      {/* Wheels */}
-      <Circle cx="60" cy="108" r="9" fill="#1a1a1a" />
-      <Circle cx="60" cy="108" r="5" fill="#444" />
-      <Circle cx="60" cy="108" r="2" fill="#777" />
-      <Circle cx="95" cy="108" r="9" fill="#1a1a1a" />
-      <Circle cx="95" cy="108" r="5" fill="#444" />
-      <Circle cx="95" cy="108" r="2" fill="#777" />
-
-      {/* Person waving outside car (right side) */}
-      {/* Head */}
-      <Circle cx="120" cy="84" r="7.5" fill="#f4a26c" />
-      {/* Hair */}
-      <Path d="M113 82 Q120 74 127 82" fill="#5a3a1a" />
-      {/* Body */}
-      <Rect x="114" y="91" width="12" height="14" rx="5" fill="#e8672a" />
-      {/* Waving arm */}
-      <Path d="M126 93 Q132 85 129 78" stroke="#f4a26c" strokeWidth="3.5" strokeLinecap="round" fill="none" />
-      {/* Still arm */}
-      <Path d="M114 93 L109 100" stroke="#e8672a" strokeWidth="3.5" strokeLinecap="round" />
-      {/* Legs */}
-      <Path d="M117 105 L115 118" stroke="#c45520" strokeWidth="3.5" strokeLinecap="round" />
-      <Path d="M122 105 L124 118" stroke="#c45520" strokeWidth="3.5" strokeLinecap="round" />
-
-      {/* Floating heart */}
-      <Path
-        d="M68 60 C68 57.5 64.5 54 61 57 C57.5 54 54 57.5 54 60 C54 63.5 61 69 61 69 C61 69 68 63.5 68 60 Z"
-        fill="#e8672a"
-        opacity="0.85"
-      />
-    </Svg>
-  );
-}
-
+// ── Styles ────────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: 20 },
+  mapWrap: { width: SCREEN_W, height: MAP_H },
 
-  greetingRow:   { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 24 },
-  greetingBlock: { flex: 1 },
-  greetingLine:  { fontSize: 14, fontFamily: "Inter_400Regular", marginBottom: 2 },
-  greetingName:  { fontSize: 34, fontFamily: "Inter_700Bold", letterSpacing: -0.8, lineHeight: 40 },
-  pointsBadge:   { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "#fff9e8", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7, borderWidth: 1, borderColor: "#fde8a0", marginTop: 6 },
-  pointsBadgeTxt:{ fontSize: 13, fontFamily: "Inter_700Bold", color: "#b8860b" },
+  streetLabel: {
+    fontSize: 9,
+    fontFamily: "Inter_600SemiBold",
+    color: "#4a7a5a",
+    backgroundColor: "rgba(255,255,255,0.75)",
+    paddingHorizontal: 3,
+    paddingVertical: 1,
+    borderRadius: 3,
+  },
 
-  hero:            { flexDirection: "row", alignItems: "center", backgroundColor: "#e6f5ed", marginBottom: 28, overflow: "hidden", minHeight: 156 },
-  heroBgCircle:    { position: "absolute", width: 220, height: 220, borderRadius: 110, backgroundColor: "#2d7a4f", opacity: 0.06, right: -70, top: -50 },
-  heroContent:     { flex: 1, paddingVertical: 20, paddingLeft: 20, paddingRight: 8 },
-  heroTagPill:     { backgroundColor: "#c3e6d2", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, alignSelf: "flex-start", marginBottom: 10 },
-  heroTag:         { fontSize: 11, fontFamily: "Inter_700Bold", color: "#1f5a39", letterSpacing: 0.3 },
-  heroTitle:       { fontSize: 20, fontFamily: "Inter_700Bold", color: "#1a3f2b", letterSpacing: -0.4, lineHeight: 26, marginBottom: 7 },
-  heroSub:         { fontSize: 12, fontFamily: "Inter_400Regular", color: "#3d6b4f", lineHeight: 17 },
-  heroIllustration:{ width: 132, alignItems: "flex-end" },
+  marker: {
+    position: "absolute",
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#fff",
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    elevation: 4,
+  },
 
-  sectionLabel:  { fontSize: 11, fontFamily: "Inter_700Bold", letterSpacing: 1.2, marginBottom: 16 },
-  actions:       { gap: 12, marginBottom: 32 },
+  pulse: {
+    position: "absolute",
+    backgroundColor: "#4a9eff",
+  },
+  userDot: {
+    position: "absolute",
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: "#fff",
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 6,
+  },
+  userDotInner: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: "#4a9eff",
+  },
 
-  nearbyHeader:  { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
-  nearbyTitle:   { fontSize: 20, fontFamily: "Inter_700Bold", letterSpacing: -0.3 },
-  seeAllPill:    { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
-  seeAllText:    { fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  locationBar: {
+    position: "absolute",
+    top: Platform.OS === "web" ? 80 : 60,
+    alignSelf: "center",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: "rgba(255,255,255,0.92)",
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  locationBarText: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+    color: "#2b2b2b",
+  },
 
-  pillRow: { flexDirection: "row", gap: 10, marginBottom: 16 },
+  pointsBadge: {
+    position: "absolute",
+    right: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: "#fff9e8",
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderWidth: 1,
+    borderColor: "#fde8a0",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  pointsBadgeTxt: {
+    fontSize: 13,
+    fontFamily: "Inter_700Bold",
+    color: "#b8860b",
+  },
 
-  sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14 },
-  sectionTitle:  { fontSize: 20, fontFamily: "Inter_700Bold", letterSpacing: -0.3 },
+  /* Bottom sheet */
+  sheet: {
+    flex: 1,
+    backgroundColor: "#f5f8f5",
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+    marginTop: -26,
+    paddingHorizontal: 20,
+  },
 
-  emptyCard:  { alignItems: "center", gap: 10, paddingVertical: 32, paddingHorizontal: 24, borderWidth: 1, marginBottom: 16 },
-  emptyText:  { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center" },
+  handle: {
+    width: 38,
+    height: 4,
+    backgroundColor: "#d0d0d0",
+    borderRadius: 2,
+    alignSelf: "center",
+    marginTop: 10,
+    marginBottom: 18,
+  },
+
+  greeting: {
+    fontSize: 26,
+    fontFamily: "Inter_700Bold",
+    color: "#1a1a1a",
+    letterSpacing: -0.5,
+    marginBottom: 18,
+  },
+
+  cardRow: {
+    flexDirection: "row",
+    gap: 12,
+    marginBottom: 14,
+  },
+  actionCard: {
+    flex: 1,
+    backgroundColor: "#fff",
+    borderRadius: 18,
+    padding: 16,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  actionCardLeft: {},
+  actionCardRight: {},
+  actionIconWrap: {
+    width: 54,
+    height: 54,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 12,
+  },
+  actionTitle: {
+    fontSize: 16,
+    fontFamily: "Inter_700Bold",
+    color: "#1a1a1a",
+    marginBottom: 4,
+  },
+  actionSub: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    color: "#888",
+    lineHeight: 17,
+  },
+
+  searchBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: "#fff",
+    borderRadius: 999,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+    marginBottom: 24,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  searchPlaceholder: {
+    fontSize: 15,
+    fontFamily: "Inter_400Regular",
+    color: "#aaa",
+    flex: 1,
+  },
+
+  nearbyHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 12,
+  },
+  nearbyTitle: {
+    fontSize: 20,
+    fontFamily: "Inter_700Bold",
+    color: "#1a1a1a",
+    letterSpacing: -0.3,
+  },
+  seeAllPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: "#e6f5ed",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  seeAllText: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+    color: "#2d7a4f",
+  },
+
+  pillRow: { flexDirection: "row", gap: 8, marginBottom: 14 },
+  pill: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 11,
+    borderRadius: 999,
+    backgroundColor: "#fff",
+    borderWidth: 1.5,
+    borderColor: "#e0e0e0",
+  },
+  pillActive: { backgroundColor: "#3d3d3d", borderColor: "transparent" },
+  pillTxt: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#666" },
+  pillTxtActive: { color: "#fff" },
+  pillBadge: {
+    backgroundColor: "#eee",
+    borderRadius: 999,
+    minWidth: 18,
+    height: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 4,
+  },
+  pillBadgeActive: { backgroundColor: "rgba(255,255,255,0.25)" },
+  pillBadgeTxt: { fontSize: 10, fontFamily: "Inter_700Bold", color: "#555" },
+  pillBadgeTxtActive: { color: "#fff" },
+
+  emptyCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: "#fff",
+    borderRadius: 14,
+    padding: 16,
+    marginBottom: 12,
+  },
+  emptyText: {
+    fontSize: 14,
+    fontFamily: "Inter_400Regular",
+    color: "#a0a0a0",
+    flex: 1,
+  },
 });
