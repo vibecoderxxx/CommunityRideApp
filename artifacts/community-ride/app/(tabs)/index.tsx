@@ -1,6 +1,6 @@
-import { MaterialCommunityIcons, Feather } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import Svg, {
   Circle,
   Ellipse,
@@ -20,21 +20,16 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import RideCard from "@/components/RideCard";
 import { useRides } from "@/context/RideContext";
 import { useUser } from "@/context/UserContext";
-import { useColors } from "@/hooks/useColors";
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
 const MAP_H = Math.round(SCREEN_H * 0.52);
-
-type NearbyTab = "requests" | "offers";
 
 // ── Neighbourhood map ─────────────────────────────────────────────────────────
 function HomeMap({ rideCount }: { rideCount: number }) {
@@ -196,31 +191,9 @@ function HomeMap({ rideCount }: { rideCount: number }) {
 
 // ── Home screen ───────────────────────────────────────────────────────────────
 export default function HomeScreen() {
-  const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { rides, acceptRide, isLoading } = useRides();
-  const { userName, points, addPoints, updateStats } = useUser();
-  const [nearbyTab, setNearbyTab] = useState<NearbyTab>("requests");
-
-  const recentRequests = rides.filter((r) => r.type === "request").slice(0, 3);
-  const recentOffers   = rides.filter((r) => r.type === "offer").slice(0, 3);
-  const displayed      = nearbyTab === "requests" ? recentRequests : recentOffers;
-
-  const handleAccept = async (rideId: string) => {
-    const ride = rides.find((r) => r.id === rideId);
-    await acceptRide(rideId, userName);
-    if (ride) {
-      const isCompanion = ride.wantsCompanion;
-      const pts = isCompanion ? 20 : ride.type === "request" ? 10 : 5;
-      const why = isCompanion
-        ? "Accepted a companion request"
-        : ride.type === "request"
-        ? "Helped a neighbour"
-        : "Joined a ride";
-      await addPoints(pts, why);
-      await updateStats({ ridesHelped: 1 });
-    }
-  };
+  const { rides } = useRides();
+  const { userName, points } = useUser();
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = (Platform.OS === "web" ? 34 : insets.bottom) + 88;
@@ -293,92 +266,8 @@ export default function HomeScreen() {
           <Text style={styles.searchPlaceholder}>Where are you going?</Text>
         </TouchableOpacity>
 
-        {/* ── Nearby section ── */}
-        <View style={styles.nearbyHeader}>
-          <Text style={styles.nearbyTitle}>Nearby</Text>
-          <TouchableOpacity
-            onPress={() => router.push("/(tabs)/feed")}
-            style={styles.seeAllPill}
-          >
-            <Text style={styles.seeAllText}>See all</Text>
-            <Feather name="arrow-right" size={13} color="#2d7a4f" />
-          </TouchableOpacity>
-        </View>
-
-        {/* Pill switcher */}
-        <View style={styles.pillRow}>
-          <NearbyPill
-            label="Requests"
-            icon="hand-wave"
-            count={recentRequests.length}
-            active={nearbyTab === "requests"}
-            onPress={() => setNearbyTab("requests")}
-          />
-          <NearbyPill
-            label="Available Rides"
-            icon="car-arrow-right"
-            count={recentOffers.length}
-            active={nearbyTab === "offers"}
-            onPress={() => setNearbyTab("offers")}
-          />
-        </View>
-
-        {/* Cards */}
-        {isLoading ? null : displayed.length === 0 ? (
-          <View style={styles.emptyCard}>
-            <Feather name="inbox" size={24} color="#a0a0a0" />
-            <Text style={styles.emptyText}>
-              {nearbyTab === "requests"
-                ? "No ride requests nearby yet"
-                : "No rides available yet"}
-            </Text>
-          </View>
-        ) : (
-          displayed.map((ride) => (
-            <RideCard
-              key={ride.id}
-              ride={ride}
-              currentUser={userName}
-              onAccept={handleAccept}
-            />
-          ))
-        )}
       </ScrollView>
     </View>
-  );
-}
-
-// ── Pill ──────────────────────────────────────────────────────────────────────
-function NearbyPill({
-  label, icon, count, active, onPress,
-}: {
-  label: string; icon: string; count: number; active: boolean; onPress: () => void;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.pill,
-        active && styles.pillActive,
-        pressed && { opacity: 0.85 },
-      ]}
-    >
-      <MaterialCommunityIcons
-        name={icon as any}
-        size={14}
-        color={active ? "#fff" : "#666"}
-      />
-      <Text style={[styles.pillTxt, active && styles.pillTxtActive]}>
-        {label}
-      </Text>
-      {count > 0 && (
-        <View style={[styles.pillBadge, active && styles.pillBadgeActive]}>
-          <Text style={[styles.pillBadgeTxt, active && styles.pillBadgeTxtActive]}>
-            {count}
-          </Text>
-        </View>
-      )}
-    </Pressable>
   );
 }
 
@@ -573,75 +462,4 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 
-  nearbyHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 12,
-  },
-  nearbyTitle: {
-    fontSize: 20,
-    fontFamily: "Inter_700Bold",
-    color: "#1a1a1a",
-    letterSpacing: -0.3,
-  },
-  seeAllPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: "#e6f5ed",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-  },
-  seeAllText: {
-    fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
-    color: "#2d7a4f",
-  },
-
-  pillRow: { flexDirection: "row", gap: 8, marginBottom: 14 },
-  pill: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    paddingVertical: 11,
-    borderRadius: 999,
-    backgroundColor: "#fff",
-    borderWidth: 1.5,
-    borderColor: "#e0e0e0",
-  },
-  pillActive: { backgroundColor: "#3d3d3d", borderColor: "transparent" },
-  pillTxt: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#666" },
-  pillTxtActive: { color: "#fff" },
-  pillBadge: {
-    backgroundColor: "#eee",
-    borderRadius: 999,
-    minWidth: 18,
-    height: 18,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 4,
-  },
-  pillBadgeActive: { backgroundColor: "rgba(255,255,255,0.25)" },
-  pillBadgeTxt: { fontSize: 10, fontFamily: "Inter_700Bold", color: "#555" },
-  pillBadgeTxtActive: { color: "#fff" },
-
-  emptyCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    backgroundColor: "#fff",
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 12,
-  },
-  emptyText: {
-    fontSize: 14,
-    fontFamily: "Inter_400Regular",
-    color: "#a0a0a0",
-    flex: 1,
-  },
 });
