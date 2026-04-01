@@ -631,7 +631,7 @@ const qf = StyleSheet.create({
     backgroundColor: "#f0f4f0", borderRadius: 14,
     overflow: "hidden", marginBottom: 14,
   },
-  drumWrap: { height: ITEM_H * 3, overflow: "hidden", flex: 1 },
+  drumWrap: { overflow: "hidden" },
   drumRail: {
     position: "absolute", top: ITEM_H, left: 8, right: 8, height: ITEM_H,
     borderTopWidth: 1.5, borderBottomWidth: 1.5, borderColor: "#2d7a4f40",
