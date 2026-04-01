@@ -29,7 +29,7 @@ import { useRides } from "@/context/RideContext";
 import { useUser } from "@/context/UserContext";
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
-const MAP_H = Math.round(SCREEN_H * 0.56);
+const MAP_H = Math.round(SCREEN_H * 0.52);
 
 // ── Neighbourhood map ─────────────────────────────────────────────────────────
 function HomeMap({ rideCount }: { rideCount: number }) {
@@ -199,7 +199,7 @@ export default function HomeScreen() {
   const bottomPad = Platform.OS === "web" ? 88 : insets.bottom + 20;
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#cde8d8" }}>
+    <View style={{ flex: 1, backgroundColor: "#f5f8f5" }}>
       {/* ── Map layer ── */}
       <View style={styles.mapWrap}>
         <HomeMap rideCount={rides.length} />
@@ -216,16 +216,13 @@ export default function HomeScreen() {
 
       {/* ── Bottom sheet ── */}
       <View style={styles.sheet}>
-        {/* Drag handle */}
         <View style={styles.handle} />
 
-        {/* Greeting */}
         <Text style={styles.greeting}>
           Hello, {userName || "Neighbour"}! 👋
         </Text>
 
-        {/* Action cards */}
-        <View style={[styles.cardRow, { marginTop: 18 }]}>
+        <View style={[styles.cardRow, { marginTop: 16 }]}>
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => router.push("/request")}
@@ -251,7 +248,6 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Search bar */}
         <TouchableOpacity
           style={[styles.searchBar, { marginTop: 16 }]}
           onPress={() => router.push("/request")}
@@ -369,12 +365,12 @@ const styles = StyleSheet.create({
 
   /* Bottom sheet */
   sheet: {
-    flex: 1,
     backgroundColor: "#f5f8f5",
     borderTopLeftRadius: 26,
     borderTopRightRadius: 26,
     marginTop: -26,
     paddingHorizontal: 20,
+    paddingBottom: 20,
   },
 
   handle: {
