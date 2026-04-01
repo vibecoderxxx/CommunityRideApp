@@ -486,7 +486,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 14,
   },
-  tabPillTxt: { fontSize: 15, fontFamily: "Inter_700Bold" },
+  tabPillTxt: { fontSize: 12, fontFamily: "Inter_700Bold" },
   tabBadge: {
     minWidth: 18,
     height: 18,
