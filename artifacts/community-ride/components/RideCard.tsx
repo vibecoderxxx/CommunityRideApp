@@ -454,16 +454,30 @@ export default function RideCard({
                       : `${ride.acceptedBy} confirmed`}
                   </Text>
                 </View>
-                {/* View trip button — visible to the helper */}
+                {/* Confirmed helper: view trip + message driver */}
                 {(justAccepted || ride.acceptedBy === currentUser) && (
-                  <TouchableOpacity
-                    style={[styles.viewTripBtn, { backgroundColor: colors.primary, borderRadius: 999 }]}
-                    onPress={() => router.push({ pathname: "/trip", params: { rideId: ride.id } })}
-                    activeOpacity={0.85}
-                  >
-                    <Ionicons name="navigate" size={15} color="#fff" />
-                    <Text style={styles.viewTripTxt}>View Trip Details</Text>
-                  </TouchableOpacity>
+                  <View style={{ flexDirection: "row", gap: 10 }}>
+                    <TouchableOpacity
+                      style={[styles.viewTripBtn, { flex: 1, backgroundColor: colors.primary, borderRadius: 999 }]}
+                      onPress={() => router.push({ pathname: "/trip", params: { rideId: ride.id } })}
+                      activeOpacity={0.85}
+                    >
+                      <Ionicons name="navigate" size={15} color="#fff" />
+                      <Text style={styles.viewTripTxt}>View Trip</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[styles.msgBtn, { borderColor: colors.border, borderRadius: 999, backgroundColor: colors.background }]}
+                      onPress={() =>
+                        router.push({
+                          pathname: "/chat",
+                          params: { rideId: ride.id, driverName: ride.authorName },
+                        })
+                      }
+                      activeOpacity={0.8}
+                    >
+                      <Feather name="message-circle" size={17} color={colors.primary} />
+                    </TouchableOpacity>
+                  </View>
                 )}
               </View>
             )}
@@ -690,6 +704,14 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 14,
     fontFamily: "Inter_700Bold",
+  },
+  msgBtn: {
+    width: 48,
+    height: 48,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.5,
+    flexShrink: 0,
   },
 
   /* Confirmed / own */

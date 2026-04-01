@@ -15,6 +15,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { ChatProvider } from "@/context/ChatContext";
 import { RideProvider } from "@/context/RideContext";
 import { UserProvider } from "@/context/UserContext";
 
@@ -55,6 +56,10 @@ function RootStack() {
         name="trip"
         options={{ headerShown: false }}
       />
+      <Stack.Screen
+        name="chat"
+        options={{ headerShown: false }}
+      />
     </Stack>
   );
 }
@@ -93,7 +98,9 @@ export default function RootLayout() {
             <KeyboardProvider>
               <UserProvider>
                 <RideProvider>
-                  <RootStack />
+                  <ChatProvider>
+                    <RootStack />
+                  </ChatProvider>
                 </RideProvider>
               </UserProvider>
             </KeyboardProvider>
