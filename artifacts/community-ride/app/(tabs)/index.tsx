@@ -29,10 +29,6 @@ import { useUser } from "@/context/UserContext";
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
 
-// How tall the sheet is when collapsed (handle + greeting + cards + search)
-// COLLAPSED_H is computed dynamically in the component to include bottom safe area
-// How tall the sheet is when expanded
-const EXPANDED_H  = Math.round(SCREEN_H * 0.82);
 
 // ── Neighbourhood map (full-screen background) ────────────────────────────────
 function HomeMap({ rideCount }: { rideCount: number }) {
@@ -660,24 +656,23 @@ export default function HomeScreen() {
   const { userName, points, addPoints, updateStats } = useUser();
 
   const [mode, setMode] = useState<null | Mode>(null);
-  const sheetAnim = useRef(new Animated.Value(0)).current;
+  const formSlideAnim = useRef(new Animated.Value(0)).current;
 
-  const topPad      = Platform.OS === "web" ? 67 : insets.top;
-  // Content height + extra room for tab bar (web ≈ 67 px, native ≈ insets.bottom + tab 49 px)
-  const tabBarH     = Platform.OS === "web" ? 67 : insets.bottom + 49;
-  const COLLAPSED_H = 220 + tabBarH;
+  const topPad  = Platform.OS === "web" ? 67 : insets.top;
+  const tabBarH = Platform.OS === "web" ? 67 : insets.bottom + 49;
 
   const openSheet = (m: Mode) => {
+    formSlideAnim.setValue(0);
     setMode(m);
-    Animated.spring(sheetAnim, {
-      toValue: 1, tension: 60, friction: 12, useNativeDriver: false,
+    Animated.spring(formSlideAnim, {
+      toValue: 1, tension: 60, friction: 12, useNativeDriver: true,
     }).start();
   };
 
   const closeSheet = () => {
-    Animated.timing(sheetAnim, {
-      toValue: 0, duration: 280,
-      easing: Easing.out(Easing.cubic), useNativeDriver: false,
+    Animated.timing(formSlideAnim, {
+      toValue: 0, duration: 260,
+      easing: Easing.out(Easing.cubic), useNativeDriver: true,
     }).start(() => setMode(null));
   };
 
@@ -708,10 +703,10 @@ export default function HomeScreen() {
     router.push("/(tabs)/feed");
   };
 
-  // Use maxHeight so the sheet shrinks to content when expanded (no blank space)
-  const sheetMaxH = sheetAnim.interpolate({
+  // Form slides up from below — translateY: 500 (hidden) → 0 (visible)
+  const formTranslateY = formSlideAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [COLLAPSED_H, EXPANDED_H + tabBarH],
+    outputRange: [500, 0],
   });
 
   return (
@@ -728,77 +723,79 @@ export default function HomeScreen() {
         <Text style={styles.pointsBadgeTxt}>{points} pts</Text>
       </Pressable>
 
-      {/* ── Animated bottom sheet ── */}
+      {/* ── Bottom sheets ── */}
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.kavWrap}
         pointerEvents="box-none"
       >
-        <Animated.View style={[styles.sheet, { maxHeight: sheetMaxH, paddingBottom: mode ? 24 : tabBarH + 6 }]}>
+        {/* Collapsed sheet — static, no animation */}
+        {!mode && (
+          <View style={[styles.sheet, { paddingBottom: tabBarH + 6 }]}>
+            <View style={styles.handleWrap}>
+              <View style={styles.handle} />
+            </View>
 
-          {/* Drag handle — always visible, tap to collapse */}
-          <TouchableOpacity
-            style={styles.handleWrap}
-            onPress={mode ? closeSheet : undefined}
-            activeOpacity={mode ? 0.6 : 1}
-          >
-            <View style={styles.handle} />
-          </TouchableOpacity>
+            <Text style={styles.greeting}>
+              Hello, {userName || "Neighbour"}! 👋
+            </Text>
 
-          {/* ── Collapsed content ── */}
-          {!mode && (
-            <>
-              <Text style={styles.greeting}>
-                Hello, {userName || "Neighbour"}! 👋
-              </Text>
-
-              <View style={styles.cardRow}>
-                <TouchableOpacity
-                  style={styles.actionCard}
-                  onPress={() => openSheet("request")}
-                  activeOpacity={0.88}
-                >
-                  <View style={[styles.actionIconWrap, { backgroundColor: "#fff0e8" }]}>
-                    <MaterialCommunityIcons name="hand-wave" size={22} color="#e8672a" />
-                  </View>
-                  <Text style={styles.actionTitle}>Need a Ride</Text>
-                  <Text style={styles.actionSub}>Ask a neighbour for help</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.actionCard}
-                  onPress={() => openSheet("offer")}
-                  activeOpacity={0.88}
-                >
-                  <View style={[styles.actionIconWrap, { backgroundColor: "#e6f5ed" }]}>
-                    <MaterialCommunityIcons name="car-arrow-right" size={22} color="#2d7a4f" />
-                  </View>
-                  <Text style={styles.actionTitle}>Give a Ride</Text>
-                  <Text style={styles.actionSub}>Share your journey</Text>
-                </TouchableOpacity>
-              </View>
+            <View style={styles.cardRow}>
+              <TouchableOpacity
+                style={styles.actionCard}
+                onPress={() => openSheet("request")}
+                activeOpacity={0.88}
+              >
+                <View style={[styles.actionIconWrap, { backgroundColor: "#fff0e8" }]}>
+                  <MaterialCommunityIcons name="hand-wave" size={22} color="#e8672a" />
+                </View>
+                <Text style={styles.actionTitle}>Need a Ride</Text>
+                <Text style={styles.actionSub}>Ask a neighbour for help</Text>
+              </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.searchBar, { marginTop: 8, marginBottom: 10 }]}
-                onPress={() => openSheet("request")}
-                activeOpacity={0.85}
+                style={styles.actionCard}
+                onPress={() => openSheet("offer")}
+                activeOpacity={0.88}
               >
-                <MaterialCommunityIcons name="magnify" size={20} color="#2d7a4f" />
-                <Text style={styles.searchPlaceholder}>Where are you going?</Text>
+                <View style={[styles.actionIconWrap, { backgroundColor: "#e6f5ed" }]}>
+                  <MaterialCommunityIcons name="car-arrow-right" size={22} color="#2d7a4f" />
+                </View>
+                <Text style={styles.actionTitle}>Give a Ride</Text>
+                <Text style={styles.actionSub}>Share your journey</Text>
               </TouchableOpacity>
-            </>
-          )}
+            </View>
 
-          {/* ── Expanded quick form ── */}
-          {mode && (
+            <TouchableOpacity
+              style={[styles.searchBar, { marginTop: 8, marginBottom: 10 }]}
+              onPress={() => openSheet("request")}
+              activeOpacity={0.85}
+            >
+              <MaterialCommunityIcons name="magnify" size={20} color="#2d7a4f" />
+              <Text style={styles.searchPlaceholder}>Where are you going?</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* Form sheet — slides up from below, wraps content, clears tab bar */}
+        {mode && (
+          <Animated.View
+            style={[styles.sheet, {
+              paddingBottom: tabBarH + 16,
+              transform: [{ translateY: formTranslateY }],
+            }]}
+          >
+            <TouchableOpacity style={styles.handleWrap} onPress={closeSheet} activeOpacity={0.6}>
+              <View style={styles.handle} />
+            </TouchableOpacity>
             <QuickForm
               mode={mode}
               onClose={closeSheet}
               onSubmit={handleSubmit}
             />
-          )}
+          </Animated.View>
+        )}
 
-        </Animated.View>
       </KeyboardAvoidingView>
     </View>
   );
@@ -826,11 +823,9 @@ const styles = StyleSheet.create({
     backgroundColor: "#f5f8f5",
     borderTopLeftRadius: 26, borderTopRightRadius: 26,
     paddingHorizontal: 20,
-    paddingBottom: 12,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: -3 },
     shadowOpacity: 0.10, shadowRadius: 12, elevation: 12,
-    overflow: "hidden",
   },
 
   handleWrap: { alignItems: "center", paddingVertical: 6 },
