@@ -704,7 +704,8 @@ export default function HomeScreen() {
     router.push("/(tabs)/feed");
   };
 
-  const sheetHeight = sheetAnim.interpolate({
+  // Use maxHeight so the sheet shrinks to content when expanded (no blank space)
+  const sheetMaxH = sheetAnim.interpolate({
     inputRange: [0, 1],
     outputRange: [COLLAPSED_H, EXPANDED_H + tabBarH],
   });
@@ -729,7 +730,7 @@ export default function HomeScreen() {
         style={styles.kavWrap}
         pointerEvents="box-none"
       >
-        <Animated.View style={[styles.sheet, { height: sheetHeight, paddingBottom: mode ? 24 : tabBarH + 6 }]}>
+        <Animated.View style={[styles.sheet, { maxHeight: sheetMaxH, paddingBottom: mode ? 24 : tabBarH + 6 }]}>
 
           {/* Drag handle — always visible, tap to collapse */}
           <TouchableOpacity
