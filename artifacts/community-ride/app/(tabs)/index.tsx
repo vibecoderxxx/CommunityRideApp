@@ -196,7 +196,7 @@ export default function HomeScreen() {
   const { userName, points } = useUser();
 
   const topPad = Platform.OS === "web" ? 67 : insets.top;
-  const bottomPad = (Platform.OS === "web" ? 34 : insets.bottom) + 88;
+  const bottomPad = Platform.OS === "web" ? 88 : insets.bottom + 20;
 
   return (
     <View style={{ flex: 1, backgroundColor: "#cde8d8" }}>
@@ -215,12 +215,7 @@ export default function HomeScreen() {
       </View>
 
       {/* ── Bottom sheet ── */}
-      <ScrollView
-        style={styles.sheet}
-        contentContainerStyle={{ paddingBottom: bottomPad }}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
+      <View style={styles.sheet}>
         {/* Drag handle */}
         <View style={styles.handle} />
 
@@ -230,9 +225,9 @@ export default function HomeScreen() {
         </Text>
 
         {/* Action cards */}
-        <View style={styles.cardRow}>
+        <View style={[styles.cardRow, { marginTop: 18 }]}>
           <TouchableOpacity
-            style={[styles.actionCard, styles.actionCardLeft]}
+            style={styles.actionCard}
             onPress={() => router.push("/request")}
             activeOpacity={0.88}
           >
@@ -244,7 +239,7 @@ export default function HomeScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.actionCard, styles.actionCardRight]}
+            style={styles.actionCard}
             onPress={() => router.push("/offer")}
             activeOpacity={0.88}
           >
@@ -256,6 +251,9 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </View>
 
+        {/* Spacer — pushes search bar to the bottom */}
+        <View style={{ flex: 1 }} />
+
         {/* Search bar */}
         <TouchableOpacity
           style={styles.searchBar}
@@ -266,7 +264,8 @@ export default function HomeScreen() {
           <Text style={styles.searchPlaceholder}>Where are you going?</Text>
         </TouchableOpacity>
 
-      </ScrollView>
+        <View style={{ height: bottomPad }} />
+      </View>
     </View>
   );
 }
@@ -390,7 +389,6 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     alignSelf: "center",
     marginTop: 10,
-    marginBottom: 18,
   },
 
   greeting: {
@@ -398,13 +396,11 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_700Bold",
     color: "#1a1a1a",
     letterSpacing: -0.5,
-    marginBottom: 18,
   },
 
   cardRow: {
     flexDirection: "row",
     gap: 12,
-    marginBottom: 14,
   },
   actionCard: {
     flex: 1,
@@ -417,8 +413,6 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 3,
   },
-  actionCardLeft: {},
-  actionCardRight: {},
   actionIconWrap: {
     width: 54,
     height: 54,
@@ -448,7 +442,6 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 18,
     paddingVertical: 14,
-    marginBottom: 24,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
