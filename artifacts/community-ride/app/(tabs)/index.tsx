@@ -357,7 +357,7 @@ function QuickForm({ mode, onClose, onSubmit }: {
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       scrollEnabled={step === 1}
-      contentContainerStyle={{ paddingBottom: 16 }}
+      contentContainerStyle={{ paddingBottom: 8 }}
     >
       {/* ── Header ── */}
       <View style={qf.header}>
@@ -717,7 +717,7 @@ export default function HomeScreen() {
         style={styles.kavWrap}
         pointerEvents="box-none"
       >
-        <Animated.View style={[styles.sheet, { height: sheetHeight, paddingBottom: tabBarH + 8 }]}>
+        <Animated.View style={[styles.sheet, { height: sheetHeight, paddingBottom: mode ? 4 : tabBarH + 6 }]}>
 
           {/* Drag handle — always visible, tap to collapse */}
           <TouchableOpacity
