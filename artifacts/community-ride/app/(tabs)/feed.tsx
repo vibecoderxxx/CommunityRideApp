@@ -159,7 +159,7 @@ export default function FeedScreen() {
   if (feedTab === "chat") {
     return (
       <KeyboardAvoidingView
-        style={{ flex: 1, backgroundColor: colors.background }}
+        style={{ flex: 1, backgroundColor: colors.background, marginBottom: tabBarH }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         keyboardVerticalOffset={0}
       >
@@ -199,11 +199,9 @@ export default function FeedScreen() {
           ref={chatListRef}
           data={communityMessages}
           keyExtractor={(m) => m.id}
-          contentContainerStyle={[
-            styles.msgList,
-            { paddingBottom: bottomPad },
-          ]}
+          contentContainerStyle={[styles.msgList, { paddingBottom: 8 }]}
           showsVerticalScrollIndicator={false}
+          style={{ flex: 1 }}
           renderItem={({ item, index }) => {
             const isMe = item.authorName === (userName || "You");
             const prev = communityMessages[index - 1];
@@ -238,7 +236,6 @@ export default function FeedScreen() {
           style={[
             styles.inputBar,
             {
-              bottom: tabBarH,
               paddingBottom: Math.max(insets.bottom, 12),
               backgroundColor: colors.card,
               borderTopColor: colors.border,
@@ -558,10 +555,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     borderTopWidth: 1,
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
   },
   chatInput: {
     flex: 1,
