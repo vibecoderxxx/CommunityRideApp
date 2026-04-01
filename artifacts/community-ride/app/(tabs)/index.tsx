@@ -1,6 +1,7 @@
 import { MaterialCommunityIcons, Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
 import React, { useState } from "react";
+import Svg, { Circle, Ellipse, Path, Rect, G } from "react-native-svg";
 import {
   ActivityIndicator,
   Platform,
@@ -82,16 +83,20 @@ export default function HomeScreen() {
         </Pressable>
       </View>
 
-      {/* ── Hero card ── */}
-      <View style={[styles.hero, { backgroundColor: colors.primary, borderRadius: colors.radius + 4 }]}>
+      {/* ── Hero banner ── */}
+      <View style={[styles.hero, { borderRadius: colors.radius + 4 }]}>
+        <View style={styles.heroBgCircle} />
         <View style={styles.heroContent}>
-          <Text style={styles.heroTitle}>Community is{"\n"}here for you</Text>
+          <View style={styles.heroTagPill}>
+            <Text style={styles.heroTag}>🌿 Community Ride</Text>
+          </View>
+          <Text style={styles.heroTitle}>Getting there,{"\n"}together</Text>
           <Text style={styles.heroSub}>
-            Ask for a ride or share yours — it only takes a moment
+            Your neighbours are here to help — ask or offer a ride today
           </Text>
         </View>
-        <View style={styles.heroIcon}>
-          <MaterialCommunityIcons name="car-multiple" size={56} color="rgba(255,255,255,0.2)" />
+        <View style={styles.heroIllustration}>
+          <HeroIllustration />
         </View>
       </View>
 
@@ -240,6 +245,107 @@ function EmptyCard({ icon, text, colors }: { icon: string; text: string; colors:
   );
 }
 
+function HeroIllustration() {
+  return (
+    <Svg width={132} height={148} viewBox="0 0 132 148">
+      {/* Sky */}
+      <Rect x="0" y="0" width="132" height="95" fill="#d6f0e4" />
+
+      {/* Sun */}
+      <Circle cx="110" cy="20" r="15" fill="#ffd166" opacity="0.9" />
+      <G stroke="#ffd166" strokeWidth="1.8" opacity="0.55" strokeLinecap="round">
+        <Path d="M110 1 L110 5" />
+        <Path d="M110 35 L110 39" />
+        <Path d="M91 20 L87 20" />
+        <Path d="M129 20 L133 20" />
+        <Path d="M96 6 L93 9" />
+        <Path d="M124 34 L121 31" />
+        <Path d="M124 6 L121 9" />
+        <Path d="M96 34 L93 31" />
+      </G>
+
+      {/* Clouds */}
+      <G opacity="0.88">
+        <Circle cx="22" cy="24" r="9" fill="white" />
+        <Circle cx="33" cy="19" r="11" fill="white" />
+        <Circle cx="44" cy="24" r="8" fill="white" />
+      </G>
+      <G opacity="0.65">
+        <Circle cx="65" cy="31" r="5.5" fill="white" />
+        <Circle cx="74" cy="28" r="6.5" fill="white" />
+        <Circle cx="83" cy="31" r="5" fill="white" />
+      </G>
+
+      {/* Hills */}
+      <Path d="M0 88 Q32 68 66 78 Q100 88 132 72 L132 148 L0 148 Z" fill="#52986a" />
+      <Path d="M0 100 Q38 90 70 96 Q104 102 132 92 L132 148 L0 148 Z" fill="#3d7c55" />
+
+      {/* Road */}
+      <Rect x="0" y="104" width="132" height="18" fill="#7eaa90" />
+      {/* Road centre dashes */}
+      <Rect x="8"  y="112" width="14" height="2" rx="1" fill="rgba(255,255,255,0.55)" />
+      <Rect x="31" y="112" width="14" height="2" rx="1" fill="rgba(255,255,255,0.55)" />
+      <Rect x="54" y="112" width="14" height="2" rx="1" fill="rgba(255,255,255,0.55)" />
+      <Rect x="77" y="112" width="14" height="2" rx="1" fill="rgba(255,255,255,0.55)" />
+      <Rect x="100" y="112" width="14" height="2" rx="1" fill="rgba(255,255,255,0.55)" />
+
+      {/* Tree trunk */}
+      <Rect x="8" y="80" width="5" height="26" rx="2" fill="#7a5c3a" />
+      {/* Tree canopy layers */}
+      <Circle cx="10" cy="68" r="14" fill="#2d6e44" />
+      <Circle cx="4"  cy="74" r="10" fill="#2d6e44" />
+      <Circle cx="17" cy="74" r="11" fill="#389658" />
+
+      {/* Car shadow */}
+      <Ellipse cx="74" cy="109" rx="32" ry="5" fill="rgba(0,0,0,0.12)" />
+
+      {/* Car body */}
+      <Rect x="42" y="88" width="68" height="22" rx="7" fill="#2d7a4f" />
+      {/* Car cabin */}
+      <Rect x="50" y="76" width="48" height="22" rx="7" fill="#236140" />
+      {/* Windscreen */}
+      <Rect x="54" y="79" width="17" height="14" rx="3" fill="#a8d8c0" opacity="0.85" />
+      {/* Rear window */}
+      <Rect x="75" y="79" width="16" height="14" rx="3" fill="#a8d8c0" opacity="0.85" />
+      {/* Driver head in windscreen */}
+      <Circle cx="62" cy="82" r="5" fill="#1c4f34" opacity="0.5" />
+      {/* Headlights */}
+      <Rect x="107" y="94" width="6" height="4" rx="1.5" fill="#ffeaa7" />
+      {/* Rear lights */}
+      <Rect x="40" y="94" width="5" height="4" rx="1.5" fill="#e85d5d" />
+      {/* Wheels */}
+      <Circle cx="60" cy="108" r="9" fill="#1a1a1a" />
+      <Circle cx="60" cy="108" r="5" fill="#444" />
+      <Circle cx="60" cy="108" r="2" fill="#777" />
+      <Circle cx="95" cy="108" r="9" fill="#1a1a1a" />
+      <Circle cx="95" cy="108" r="5" fill="#444" />
+      <Circle cx="95" cy="108" r="2" fill="#777" />
+
+      {/* Person waving outside car (right side) */}
+      {/* Head */}
+      <Circle cx="120" cy="84" r="7.5" fill="#f4a26c" />
+      {/* Hair */}
+      <Path d="M113 82 Q120 74 127 82" fill="#5a3a1a" />
+      {/* Body */}
+      <Rect x="114" y="91" width="12" height="14" rx="5" fill="#e8672a" />
+      {/* Waving arm */}
+      <Path d="M126 93 Q132 85 129 78" stroke="#f4a26c" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+      {/* Still arm */}
+      <Path d="M114 93 L109 100" stroke="#e8672a" strokeWidth="3.5" strokeLinecap="round" />
+      {/* Legs */}
+      <Path d="M117 105 L115 118" stroke="#c45520" strokeWidth="3.5" strokeLinecap="round" />
+      <Path d="M122 105 L124 118" stroke="#c45520" strokeWidth="3.5" strokeLinecap="round" />
+
+      {/* Floating heart */}
+      <Path
+        d="M68 60 C68 57.5 64.5 54 61 57 C57.5 54 54 57.5 54 60 C54 63.5 61 69 61 69 C61 69 68 63.5 68 60 Z"
+        fill="#e8672a"
+        opacity="0.85"
+      />
+    </Svg>
+  );
+}
+
 const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 20 },
 
@@ -250,11 +356,14 @@ const styles = StyleSheet.create({
   pointsBadge:   { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "#fff9e8", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7, borderWidth: 1, borderColor: "#fde8a0", marginTop: 6 },
   pointsBadgeTxt:{ fontSize: 13, fontFamily: "Inter_700Bold", color: "#b8860b" },
 
-  hero:        { flexDirection: "row", alignItems: "center", padding: 22, marginBottom: 28, overflow: "hidden" },
-  heroContent: { flex: 1 },
-  heroTitle:   { fontSize: 20, fontFamily: "Inter_700Bold", color: "#fff", letterSpacing: -0.4, lineHeight: 26, marginBottom: 6 },
-  heroSub:     { fontSize: 13, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.78)", lineHeight: 19 },
-  heroIcon:    { marginLeft: 8 },
+  hero:            { flexDirection: "row", alignItems: "center", backgroundColor: "#e6f5ed", marginBottom: 28, overflow: "hidden", minHeight: 156 },
+  heroBgCircle:    { position: "absolute", width: 220, height: 220, borderRadius: 110, backgroundColor: "#2d7a4f", opacity: 0.06, right: -70, top: -50 },
+  heroContent:     { flex: 1, paddingVertical: 20, paddingLeft: 20, paddingRight: 8 },
+  heroTagPill:     { backgroundColor: "#c3e6d2", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, alignSelf: "flex-start", marginBottom: 10 },
+  heroTag:         { fontSize: 11, fontFamily: "Inter_700Bold", color: "#1f5a39", letterSpacing: 0.3 },
+  heroTitle:       { fontSize: 20, fontFamily: "Inter_700Bold", color: "#1a3f2b", letterSpacing: -0.4, lineHeight: 26, marginBottom: 7 },
+  heroSub:         { fontSize: 12, fontFamily: "Inter_400Regular", color: "#3d6b4f", lineHeight: 17 },
+  heroIllustration:{ width: 132, alignItems: "flex-end" },
 
   sectionLabel:  { fontSize: 11, fontFamily: "Inter_700Bold", letterSpacing: 1.2, marginBottom: 16 },
   actions:       { gap: 12, marginBottom: 32 },
