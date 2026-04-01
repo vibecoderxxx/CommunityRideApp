@@ -29,7 +29,7 @@ import { useRides } from "@/context/RideContext";
 import { useUser } from "@/context/UserContext";
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
-const MAP_H = Math.round(SCREEN_H * 0.60);
+const MAP_H = Math.round(SCREEN_H * 0.66);
 
 // ── Neighbourhood map ─────────────────────────────────────────────────────────
 function HomeMap({ rideCount }: { rideCount: number }) {
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 26,
     marginTop: -26,
     paddingHorizontal: 20,
-    paddingBottom: 20,
+    paddingBottom: 8,
   },
 
   handle: {
