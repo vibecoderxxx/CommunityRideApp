@@ -230,8 +230,17 @@ function LocationField({
   value: string; onChange: (v: string) => void;
   placeholder: string; autoFocus?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  // Start open immediately for auto-focused fields; otherwise wait for focus event
+  const [open, setOpen] = useState(!!autoFocus);
   const [q, setQ]       = useState(value);
+
+  // Ensure dropdown opens even if the native autoFocus fires before state is ready
+  useEffect(() => {
+    if (autoFocus) {
+      const t = setTimeout(() => setOpen(true), 120);
+      return () => clearTimeout(t);
+    }
+  }, []);
 
   const suggestions = PLACES.filter(
     (p) => p.toLowerCase().includes(q.toLowerCase()) && p !== q
@@ -242,7 +251,10 @@ function LocationField({
   return (
     <View style={{ marginBottom: 10 }}>
       <Text style={qf.label}>{label}</Text>
-      <View style={[qf.inputRow, open && { borderColor: "#2d7a4f", borderWidth: 1.5 }]}>
+      <Pressable
+        onPress={() => setOpen(true)}
+        style={[qf.inputRow, open && { borderColor: "#2d7a4f", borderWidth: 1.5 }]}
+      >
         <MaterialCommunityIcons name={iconName as any} size={17} color={iconColor} />
         <TextInput
           style={qf.input}
@@ -251,15 +263,15 @@ function LocationField({
           placeholder={placeholder}
           placeholderTextColor="#bbb"
           onFocus={() => setOpen(true)}
-          onBlur={() => setTimeout(() => setOpen(false), 180)}
+          onBlur={() => setTimeout(() => setOpen(false), 220)}
           autoFocus={autoFocus}
         />
         {q.length > 0 && (
-          <Pressable onPress={() => { setQ(""); onChange(""); setOpen(false); }}>
+          <Pressable onPress={() => { setQ(""); onChange(""); setOpen(true); }}>
             <MaterialCommunityIcons name="close-circle" size={15} color="#ccc" />
           </Pressable>
         )}
-      </View>
+      </Pressable>
       {open && suggestions.length > 0 && (
         <View style={qf.dropdown}>
           {suggestions.map((s) => (
@@ -357,7 +369,7 @@ function QuickForm({ mode, onClose, onSubmit }: {
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       scrollEnabled={step === 1}
-      contentContainerStyle={{ paddingBottom: 8 }}
+      contentContainerStyle={{ paddingBottom: 0 }}
     >
       {/* ── Header ── */}
       <View style={qf.header}>
@@ -589,7 +601,7 @@ const qf = StyleSheet.create({
   nextBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center",
     gap: 8, backgroundColor: "#2d7a4f", borderRadius: 999,
-    paddingVertical: 14, marginTop: 8, marginBottom: 6,
+    paddingVertical: 14, marginTop: 8, marginBottom: 0,
   },
   nextTxt: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#fff" },
   // Step 2 route summary
@@ -717,7 +729,7 @@ export default function HomeScreen() {
         style={styles.kavWrap}
         pointerEvents="box-none"
       >
-        <Animated.View style={[styles.sheet, { height: sheetHeight, paddingBottom: mode ? 4 : tabBarH + 6 }]}>
+        <Animated.View style={[styles.sheet, { height: sheetHeight, paddingBottom: mode ? 24 : tabBarH + 6 }]}>
 
           {/* Drag handle — always visible, tap to collapse */}
           <TouchableOpacity
