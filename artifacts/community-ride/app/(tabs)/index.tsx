@@ -224,11 +224,11 @@ const DATES = buildDates();
 
 // ── Location field with autocomplete dropdown ─────────────────────────────────
 function LocationField({
-  label, iconName, iconColor, value, onChange, placeholder, autoFocus,
+  label, iconName, iconColor, value, onChange, placeholder, autoFocus, error,
 }: {
   label: string; iconName: string; iconColor: string;
   value: string; onChange: (v: string) => void;
-  placeholder: string; autoFocus?: boolean;
+  placeholder: string; autoFocus?: boolean; error?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [q, setQ]       = useState(value);
@@ -244,9 +244,13 @@ function LocationField({
       <Text style={qf.label}>{label}</Text>
       <Pressable
         onPress={() => setOpen(true)}
-        style={[qf.inputRow, open && { borderColor: "#2d7a4f", borderWidth: 1.5 }]}
+        style={[
+          qf.inputRow,
+          open && { borderColor: "#2d7a4f", borderWidth: 1.5 },
+          error && !open && { borderColor: "#e8672a", borderWidth: 1.5 },
+        ]}
       >
-        <MaterialCommunityIcons name={iconName as any} size={17} color={iconColor} />
+        <MaterialCommunityIcons name={iconName as any} size={17} color={error && !open ? "#e8672a" : iconColor} />
         <TextInput
           style={qf.input}
           value={q}
@@ -272,6 +276,11 @@ function LocationField({
             </Pressable>
           ))}
         </View>
+      )}
+      {error && !open && (
+        <Text style={{ color: "#e8672a", fontSize: 11, marginTop: 4, marginLeft: 2 }}>
+          Please enter a destination
+        </Text>
       )}
     </View>
   );
@@ -334,8 +343,9 @@ function QuickForm({ mode, onClose, onSubmit }: {
   const [hourIdx, setHourIdx]         = useState(3);  // 9 AM default
   const [minIdx, setMinIdx]           = useState(0);
 
+  const [toError, setToError] = useState(false);
+
   const isRequest = mode === "request";
-  const canNext   = to.trim().length > 0;
 
   const handleBack = () => { if (step === 2) setStep(1); else onClose(); };
 
@@ -381,9 +391,11 @@ function QuickForm({ mode, onClose, onSubmit }: {
           />
           <LocationField
             label="To" iconName="map-marker-outline" iconColor="#e8672a"
-            value={to} onChange={setTo}
+            value={to}
+            onChange={(v) => { setTo(v); if (v.trim()) setToError(false); }}
             placeholder={isRequest ? "Where are you going?" : "Destination"}
             autoFocus
+            error={toError}
           />
 
           {/* Offer: seats */}
@@ -438,9 +450,15 @@ function QuickForm({ mode, onClose, onSubmit }: {
           )}
 
           <TouchableOpacity
-            style={[qf.nextBtn, !canNext && { opacity: 0.45 }]}
-            onPress={() => canNext && setStep(2)}
-            disabled={!canNext}
+            style={qf.nextBtn}
+            onPress={() => {
+              if (!to.trim()) {
+                setToError(true);
+                setTimeout(() => setToError(false), 1500);
+                return;
+              }
+              setStep(2);
+            }}
             activeOpacity={0.82}
           >
             <Text style={qf.nextTxt}>Next</Text>
