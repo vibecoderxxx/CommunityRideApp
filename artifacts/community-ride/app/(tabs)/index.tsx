@@ -142,7 +142,7 @@ export default function HomeScreen() {
           icon="hand-wave"
           count={recentRequests.length}
           active={nearbyTab === "requests"}
-          activeColor="#e8672a"
+          activeColor="#3d3d3d"
           onPress={() => setNearbyTab("requests")}
         />
         <NearbyPill
@@ -150,7 +150,7 @@ export default function HomeScreen() {
           icon="car-arrow-right"
           count={recentOffers.length}
           active={nearbyTab === "offers"}
-          activeColor={colors.primary}
+          activeColor="#3d3d3d"
           onPress={() => setNearbyTab("offers")}
         />
       </View>
