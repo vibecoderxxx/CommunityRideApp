@@ -356,12 +356,7 @@ function QuickForm({ mode, onClose, onSubmit }: {
   };
 
   return (
-    <ScrollView
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      scrollEnabled={step === 1}
-      contentContainerStyle={{ paddingBottom: 0 }}
-    >
+    <View>
       {/* ── Header ── */}
       <View style={qf.header}>
         <TouchableOpacity onPress={handleBack} style={qf.backBtn}
@@ -507,7 +502,7 @@ function QuickForm({ mode, onClose, onSubmit }: {
           </TouchableOpacity>
         </>
       )}
-    </ScrollView>
+    </View>
   );
 }
 
