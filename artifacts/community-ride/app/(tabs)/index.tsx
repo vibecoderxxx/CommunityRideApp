@@ -29,7 +29,7 @@ import { useRides } from "@/context/RideContext";
 import { useUser } from "@/context/UserContext";
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
-const MAP_H = Math.round(SCREEN_H * 0.52);
+const MAP_H = Math.round(SCREEN_H * 0.56);
 
 // ── Neighbourhood map ─────────────────────────────────────────────────────────
 function HomeMap({ rideCount }: { rideCount: number }) {
@@ -251,20 +251,15 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Spacer — pushes search bar to the bottom */}
-        <View style={{ flex: 1 }} />
-
         {/* Search bar */}
         <TouchableOpacity
-          style={styles.searchBar}
+          style={[styles.searchBar, { marginTop: 16 }]}
           onPress={() => router.push("/request")}
           activeOpacity={0.85}
         >
           <MaterialCommunityIcons name="magnify" size={20} color="#2d7a4f" />
           <Text style={styles.searchPlaceholder}>Where are you going?</Text>
         </TouchableOpacity>
-
-        <View style={{ height: bottomPad }} />
       </View>
     </View>
   );
