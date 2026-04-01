@@ -29,7 +29,7 @@ import { useRides } from "@/context/RideContext";
 import { useUser } from "@/context/UserContext";
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
-const MAP_H = Math.round(SCREEN_H * 0.52);
+const MAP_H = Math.round(SCREEN_H * 0.60);
 
 // ── Neighbourhood map ─────────────────────────────────────────────────────────
 function HomeMap({ rideCount }: { rideCount: number }) {
@@ -222,14 +222,14 @@ export default function HomeScreen() {
           Hello, {userName || "Neighbour"}! 👋
         </Text>
 
-        <View style={[styles.cardRow, { marginTop: 16 }]}>
+        <View style={[styles.cardRow, { marginTop: 10 }]}>
           <TouchableOpacity
             style={styles.actionCard}
             onPress={() => router.push("/request")}
             activeOpacity={0.88}
           >
             <View style={[styles.actionIconWrap, { backgroundColor: "#fff0e8" }]}>
-              <MaterialCommunityIcons name="hand-wave" size={32} color="#e8672a" />
+              <MaterialCommunityIcons name="hand-wave" size={26} color="#e8672a" />
             </View>
             <Text style={styles.actionTitle}>Need a Ride</Text>
             <Text style={styles.actionSub}>Ask a neighbour for help</Text>
@@ -241,7 +241,7 @@ export default function HomeScreen() {
             activeOpacity={0.88}
           >
             <View style={[styles.actionIconWrap, { backgroundColor: "#e6f5ed" }]}>
-              <MaterialCommunityIcons name="car-arrow-right" size={32} color="#2d7a4f" />
+              <MaterialCommunityIcons name="car-arrow-right" size={26} color="#2d7a4f" />
             </View>
             <Text style={styles.actionTitle}>Give a Ride</Text>
             <Text style={styles.actionSub}>Share your journey</Text>
@@ -249,7 +249,7 @@ export default function HomeScreen() {
         </View>
 
         <TouchableOpacity
-          style={[styles.searchBar, { marginTop: 16 }]}
+          style={[styles.searchBar, { marginTop: 10 }]}
           onPress={() => router.push("/request")}
           activeOpacity={0.85}
         >
@@ -374,55 +374,56 @@ const styles = StyleSheet.create({
   },
 
   handle: {
-    width: 38,
+    width: 36,
     height: 4,
     backgroundColor: "#d0d0d0",
     borderRadius: 2,
     alignSelf: "center",
-    marginTop: 10,
+    marginTop: 8,
+    marginBottom: 10,
   },
 
   greeting: {
-    fontSize: 26,
+    fontSize: 22,
     fontFamily: "Inter_700Bold",
     color: "#1a1a1a",
-    letterSpacing: -0.5,
+    letterSpacing: -0.3,
   },
 
   cardRow: {
     flexDirection: "row",
-    gap: 12,
+    gap: 10,
   },
   actionCard: {
     flex: 1,
     backgroundColor: "#fff",
-    borderRadius: 18,
-    padding: 16,
+    borderRadius: 16,
+    padding: 12,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
-    shadowRadius: 10,
+    shadowRadius: 8,
     elevation: 3,
   },
   actionIconWrap: {
-    width: 54,
-    height: 54,
-    borderRadius: 14,
+    width: 44,
+    height: 44,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 12,
+    marginBottom: 8,
   },
   actionTitle: {
-    fontSize: 16,
+    fontSize: 15,
     fontFamily: "Inter_700Bold",
     color: "#1a1a1a",
-    marginBottom: 4,
+    marginBottom: 2,
   },
   actionSub: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Inter_400Regular",
     color: "#888",
-    lineHeight: 17,
+    lineHeight: 15,
   },
 
   searchBar: {
@@ -431,16 +432,16 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: "#fff",
     borderRadius: 999,
-    paddingHorizontal: 18,
-    paddingVertical: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
-    shadowRadius: 10,
+    shadowRadius: 8,
     elevation: 3,
   },
   searchPlaceholder: {
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: "Inter_400Regular",
     color: "#aaa",
     flex: 1,
