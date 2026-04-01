@@ -116,7 +116,7 @@ export default function FeedScreen() {
           >
             <MaterialCommunityIcons
               name={t === "rides" ? "car-multiple" : "chat-outline"}
-              size={15}
+              size={20}
               color={active ? "#fff" : colors.mutedForeground}
             />
             <Text
@@ -477,14 +477,16 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   tabPill: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 999,
+    justifyContent: "center",
+    gap: 8,
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    borderRadius: 14,
   },
-  tabPillTxt: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  tabPillTxt: { fontSize: 15, fontFamily: "Inter_700Bold" },
   tabBadge: {
     minWidth: 18,
     height: 18,
