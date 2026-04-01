@@ -502,15 +502,13 @@ function QuickForm({ mode, onClose, onSubmit }: {
 
           {/* Time drum rolls */}
           <Text style={qf.label}>Time</Text>
-          <View style={{ width: 300, alignSelf: "center" }}>
-            <View style={qf.drumRow}>
-              <View style={{ flex: 1 }}>
-                <DrumRoll items={HOURS} selectedIdx={hourIdx} onSelect={setHourIdx} wrapHeight={300} />
-              </View>
-              <Text style={qf.drumColon}>:</Text>
-              <View style={{ flex: 1 }}>
-                <DrumRoll items={MINUTES} selectedIdx={minIdx} onSelect={setMinIdx} wrapHeight={300} />
-              </View>
+          <View style={qf.drumRow}>
+            <View style={{ flex: 1 }}>
+              <DrumRoll items={HOURS} selectedIdx={hourIdx} onSelect={setHourIdx} wrapHeight={150} />
+            </View>
+            <Text style={qf.drumColon}>:</Text>
+            <View style={{ flex: 1 }}>
+              <DrumRoll items={MINUTES} selectedIdx={minIdx} onSelect={setMinIdx} wrapHeight={150} />
             </View>
           </View>
 
