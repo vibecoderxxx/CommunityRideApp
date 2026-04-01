@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import LocationInput from "@/components/LocationInput";
 import { useRides } from "@/context/RideContext";
 import { useUser } from "@/context/UserContext";
 import { useColors } from "@/hooks/useColors";
@@ -125,31 +126,26 @@ export default function OfferRideScreen() {
       </View>
 
       {/* Starting location */}
-      <InputField
+      <LocationInput
         label="Starting Location"
         hint="Where will you be departing from?"
         placeholder="e.g. My home, Maple Street"
         value={from}
-        onChangeText={(v: string) => { setFrom(v); setFromError(""); }}
+        onChangeText={(v) => { setFrom(v); setFromError(""); }}
         error={fromError}
-        icon="map-marker"
         iconColor={colors.primary}
-        colors={colors}
-        returnKeyType="next"
+        isPickup
       />
 
       {/* Destination */}
-      <InputField
+      <LocationInput
         label="Your Destination"
         hint="Where are you heading to?"
         placeholder="e.g. Town Center, Riverside Clinic"
         value={to}
-        onChangeText={(v: string) => { setTo(v); setToError(""); }}
+        onChangeText={(v) => { setTo(v); setToError(""); }}
         error={toError}
-        icon="map-marker-check"
         iconColor={colors.accent}
-        colors={colors}
-        returnKeyType="done"
       />
 
       {/* Date */}
