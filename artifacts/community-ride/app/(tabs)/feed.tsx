@@ -104,7 +104,7 @@ export default function FeedScreen() {
             key={t}
             style={[
               styles.tabPill,
-              active && { backgroundColor: "#2d7a4f" },
+              active && { backgroundColor: "#2b2b2b" },
               !active && {
                 backgroundColor: colors.card,
                 borderColor: colors.border,
@@ -133,8 +133,8 @@ export default function FeedScreen() {
                   styles.tabBadge,
                   {
                     backgroundColor: active
-                      ? "rgba(255,255,255,0.25)"
-                      : "#2d7a4f22",
+                      ? "rgba(255,255,255,0.2)"
+                      : "#2b2b2b18",
                   },
                 ]}
               >
@@ -142,7 +142,7 @@ export default function FeedScreen() {
                   style={{
                     fontSize: 10,
                     fontFamily: "Inter_700Bold",
-                    color: active ? "#fff" : "#2d7a4f",
+                    color: active ? "#fff" : "#2b2b2b",
                   }}
                 >
                   {communityMessages.length}
