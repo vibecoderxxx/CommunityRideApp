@@ -52,14 +52,14 @@ function ClassicTabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.mutedForeground,
+        tabBarActiveTintColor: "#2b2b2b",
+        tabBarInactiveTintColor: "#a0a0a0",
         headerShown: false,
         tabBarStyle: {
           position: "absolute",
-          backgroundColor: isIOS ? "transparent" : colors.card,
+          backgroundColor: isIOS ? "transparent" : "#fafaf9",
           borderTopWidth: 1,
-          borderTopColor: colors.border,
+          borderTopColor: "#e8e8e6",
           elevation: 0,
           height: isWeb ? 84 : 72,
           paddingBottom: isWeb ? 34 : 12,
@@ -73,8 +73,8 @@ function ClassicTabLayout() {
         tabBarBackground: () =>
           isIOS ? (
             <BlurView
-              intensity={90}
-              tint={isDark ? "dark" : "systemUltraThinMaterial"}
+              intensity={85}
+              tint={isDark ? "dark" : "systemChromeMaterialLight"}
               style={StyleSheet.absoluteFill}
             />
           ) : null,
