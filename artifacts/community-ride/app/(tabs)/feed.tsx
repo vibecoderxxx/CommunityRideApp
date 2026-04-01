@@ -43,8 +43,9 @@ export default function FeedScreen() {
   const [chatText, setChatText] = useState("");
   const chatListRef = useRef<FlatList<ChatMessage>>(null);
 
-  const topPad = (Platform.OS === "web" ? 67 : insets.top) + 20;
-  const bottomPad = (Platform.OS === "web" ? 34 : insets.bottom) + 88;
+  const topPad  = (Platform.OS === "web" ? 67 : insets.top) + 20;
+  const tabBarH = Platform.OS === "web" ? 67 : 0;
+  const bottomPad = tabBarH + insets.bottom + 88;
 
   const filtered = rides.filter((r) => {
     if (filter === "requests") return r.type === "request";
@@ -200,7 +201,7 @@ export default function FeedScreen() {
           keyExtractor={(m) => m.id}
           contentContainerStyle={[
             styles.msgList,
-            { paddingBottom: insets.bottom + 88 },
+            { paddingBottom: bottomPad },
           ]}
           showsVerticalScrollIndicator={false}
           renderItem={({ item, index }) => {
@@ -237,6 +238,7 @@ export default function FeedScreen() {
           style={[
             styles.inputBar,
             {
+              bottom: tabBarH,
               paddingBottom: Math.max(insets.bottom, 12),
               backgroundColor: colors.card,
               borderTopColor: colors.border,
