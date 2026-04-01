@@ -284,17 +284,20 @@ function LocationField({
 
 // ── Drum-roll picker ──────────────────────────────────────────────────────────
 const ITEM_H = 42;
-function DrumRoll({ items, selectedIdx, onSelect }: {
+function DrumRoll({ items, selectedIdx, onSelect, wrapHeight }: {
   items: string[]; selectedIdx: number; onSelect: (i: number) => void;
+  wrapHeight?: number;
 }) {
-  const ref = useRef<ScrollView>(null);
+  const H    = wrapHeight ?? ITEM_H * 3;
+  const padV = Math.round((H - ITEM_H) / 2);
+  const ref  = useRef<ScrollView>(null);
   useEffect(() => {
     ref.current?.scrollTo({ y: selectedIdx * ITEM_H, animated: false });
   }, []);
   return (
-    <View style={qf.drumWrap}>
-      {/* highlight rail */}
-      <View pointerEvents="none" style={qf.drumRail} />
+    <View style={[qf.drumWrap, { height: H }]}>
+      {/* highlight rail — centred in the visible window */}
+      <View pointerEvents="none" style={[qf.drumRail, { top: padV }]} />
       <ScrollView
         ref={ref}
         showsVerticalScrollIndicator={false}
@@ -304,7 +307,7 @@ function DrumRoll({ items, selectedIdx, onSelect }: {
           const idx = Math.round(e.nativeEvent.contentOffset.y / ITEM_H);
           onSelect(Math.max(0, Math.min(items.length - 1, idx)));
         }}
-        contentContainerStyle={{ paddingVertical: ITEM_H }}
+        contentContainerStyle={{ paddingVertical: padV }}
       >
         {items.map((item, i) => (
           <Pressable
@@ -502,11 +505,11 @@ function QuickForm({ mode, onClose, onSubmit }: {
           <View style={{ width: 300, alignSelf: "center" }}>
             <View style={qf.drumRow}>
               <View style={{ flex: 1 }}>
-                <DrumRoll items={HOURS} selectedIdx={hourIdx} onSelect={setHourIdx} />
+                <DrumRoll items={HOURS} selectedIdx={hourIdx} onSelect={setHourIdx} wrapHeight={300} />
               </View>
               <Text style={qf.drumColon}>:</Text>
               <View style={{ flex: 1 }}>
-                <DrumRoll items={MINUTES} selectedIdx={minIdx} onSelect={setMinIdx} />
+                <DrumRoll items={MINUTES} selectedIdx={minIdx} onSelect={setMinIdx} wrapHeight={300} />
               </View>
             </View>
           </View>
@@ -640,7 +643,7 @@ const qf = StyleSheet.create({
   drumTxtActive: { fontSize: 20, fontFamily: "Inter_700Bold", color: "#1a1a1a" },
   drumColon: {
     fontSize: 22, fontFamily: "Inter_700Bold", color: "#1a1a1a",
-    paddingHorizontal: 2,
+    paddingHorizontal: 2, alignSelf: "center",
   },
   // Submit
   submitBtn: {
