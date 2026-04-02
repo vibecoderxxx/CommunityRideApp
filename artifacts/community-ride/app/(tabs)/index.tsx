@@ -628,21 +628,6 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            {/* Search bar */}
-            <TouchableOpacity
-              style={styles.searchBar}
-              onPress={() => openSheet("request")}
-              activeOpacity={0.88}
-            >
-              <View style={styles.searchIconCircle}>
-                <MaterialCommunityIcons name="map-search" size={19} color="#3d8b5f" />
-              </View>
-              <Text style={styles.searchPlaceholder}>Where are you going?</Text>
-              <View style={styles.searchArrow}>
-                <MaterialCommunityIcons name="arrow-right" size={16} color="#fff" />
-              </View>
-            </TouchableOpacity>
-
             {/* Action cards */}
             <View style={styles.cardRow}>
               <TouchableOpacity
