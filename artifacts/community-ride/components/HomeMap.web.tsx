@@ -89,8 +89,12 @@ export default function HomeMap({ rides }: { rides: Ride[]; rideCount: number })
         attributionControl={false}
       >
         <TileLayer
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; OpenStreetMap contributors'
+          url="https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png"
+          attribution='&copy; OpenStreetMap &copy; CARTO'
+        />
+        <TileLayer
+          url="https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png"
+          attribution=''
         />
 
         <RecenterMap lat={userPos[0]} lng={userPos[1]} />
@@ -111,7 +115,7 @@ export default function HomeMap({ rides }: { rides: Ride[]; rideCount: number })
               key={ride.id}
               position={[userPos[0] + dlat, userPos[1] + dlng]}
               icon={makeIcon(
-                ride.type === "offer" ? "#2d7a4f" : "#e8672a",
+                ride.type === "offer" ? "#11D430" : "#665BFF",
                 ride.type === "offer" ? "🚗" : "🙋"
               )}
             />

@@ -33,7 +33,7 @@ export default function HomeMap({ rides }: { rides: Ride[]; rideCount: number })
   return (
     <MapView style={StyleSheet.absoluteFill} region={region} showsUserLocation>
       <UrlTile
-        urlTemplate="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        urlTemplate="https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png"
         maximumZ={19}
         flipY={false}
       />
@@ -45,7 +45,7 @@ export default function HomeMap({ rides }: { rides: Ride[]; rideCount: number })
             longitude: region.longitude + SCATTER[i].lng,
           }}
           title={`${ride.type === "offer" ? "🚗" : "🙋"} ${ride.from} → ${ride.to}`}
-          pinColor={ride.type === "offer" ? "#2d7a4f" : "#e8672a"}
+          pinColor={ride.type === "offer" ? "#11D430" : "#665BFF"}
         />
       ))}
     </MapView>
