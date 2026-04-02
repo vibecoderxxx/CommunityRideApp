@@ -1,16 +1,8 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
-import Svg, {
-  Rect,
-  G,
-  Defs,
-  LinearGradient,
-  Stop,
-} from "react-native-svg";
 import {
   Animated,
-  Dimensions,
   Easing,
   KeyboardAvoidingView,
   Platform,
@@ -24,158 +16,10 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import HomeMap from "@/components/HomeMap";
 import { useRides } from "@/context/RideContext";
 import { useUser } from "@/context/UserContext";
 
-const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
-
-
-// ── Neighbourhood map (full-screen background) ────────────────────────────────
-function HomeMap({ rideCount }: { rideCount: number }) {
-  const W = SCREEN_W;
-  const H = SCREEN_H;
-  const pulse = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, { toValue: 1, duration: 1200, easing: Easing.out(Easing.ease), useNativeDriver: false }),
-        Animated.timing(pulse, { toValue: 0, duration: 1200, easing: Easing.in(Easing.ease),  useNativeDriver: false }),
-      ])
-    ).start();
-  }, []);
-
-  const pulseO = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0] });
-
-  const UX = W * 0.5;
-  const UY = H * 0.44;
-
-  const markers = [
-    { x: W * 0.18, y: H * 0.18, icon: "car",  color: "#2d7a4f" },
-    { x: W * 0.72, y: H * 0.14, icon: "car",  color: "#2d7a4f" },
-    { x: W * 0.85, y: H * 0.30, icon: "car",  color: "#2d7a4f" },
-    { x: W * 0.28, y: H * 0.38, icon: "hand", color: "#e8672a" },
-    { x: W * 0.78, y: H * 0.40, icon: "hand", color: "#e8672a" },
-    { x: W * 0.55, y: H * 0.10, icon: "car",  color: "#2d7a4f" },
-  ].slice(0, Math.max(3, rideCount));
-
-  return (
-    <View style={StyleSheet.absoluteFill}>
-      <Svg width={W} height={H} style={StyleSheet.absoluteFill}>
-        <Defs>
-          <LinearGradient id="mapBg" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#daeee4" />
-            <Stop offset="1" stopColor="#cde8d8" />
-          </LinearGradient>
-        </Defs>
-        <Rect x="0" y="0" width={W} height={H} fill="url(#mapBg)" />
-        {/* Parks */}
-        <Rect x={W*0.02}  y={H*0.04} width={W*0.22} height={H*0.12} rx="6" fill="#a8d5b5" opacity="0.7" />
-        <Rect x={W*0.68}  y={H*0.05} width={W*0.18} height={H*0.10} rx="6" fill="#a8d5b5" opacity="0.7" />
-        <Rect x={W*0.3}   y={H*0.50} width={W*0.15} height={H*0.08} rx="6" fill="#a8d5b5" opacity="0.6" />
-        {/* Buildings */}
-        <Rect x={W*0.04}  y={H*0.20} width={W*0.10} height={H*0.09} rx="3" fill="#c8ddd0" opacity="0.6" />
-        <Rect x={W*0.16}  y={H*0.19} width={W*0.08} height={H*0.07} rx="3" fill="#b8cfc7" opacity="0.6" />
-        <Rect x={W*0.6}   y={H*0.20} width={W*0.12} height={H*0.10} rx="3" fill="#c8ddd0" opacity="0.6" />
-        <Rect x={W*0.78}  y={H*0.37} width={W*0.09} height={H*0.08} rx="3" fill="#b8cfc7" opacity="0.6" />
-        {/* Streets H */}
-        <Rect x="0" y={H*0.10} width={W} height={10} fill="#fff" opacity="0.7" />
-        <Rect x="0" y={H*0.25} width={W} height={10} fill="#fff" opacity="0.7" />
-        <Rect x="0" y={H*0.40} width={W} height={10} fill="#fff" opacity="0.7" />
-        <Rect x="0" y={H*0.55} width={W} height={8}  fill="#fff" opacity="0.6" />
-        {/* Streets V */}
-        <Rect x={W*0.14} y="0" width={10} height={H} fill="#fff" opacity="0.7" />
-        <Rect x={W*0.38} y="0" width={10} height={H} fill="#fff" opacity="0.7" />
-        <Rect x={W*0.62} y="0" width={10} height={H} fill="#fff" opacity="0.7" />
-        <Rect x={W*0.84} y="0" width={10} height={H} fill="#fff" opacity="0.65" />
-      </Svg>
-
-      {/* Street labels */}
-      {[
-        { x: W*0.17, y: H*0.07, label: "Oak St" },
-        { x: W*0.42, y: H*0.07, label: "Maple Ave" },
-        { x: W*0.65, y: H*0.07, label: "High St" },
-        { x: W*0.02, y: H*0.21, label: "Mill Rd" },
-        { x: W*0.02, y: H*0.36, label: "Park Ln" },
-      ].map((s) => (
-        <Text key={s.label} style={[mapStyles.streetLabel, { left: s.x, top: s.y }]}>
-          {s.label}
-        </Text>
-      ))}
-
-      {/* Ride markers */}
-      {markers.map((m, i) => (
-        <View key={i} style={[mapStyles.marker, { left: m.x - 20, top: m.y - 20, borderColor: m.color }]}>
-          <MaterialCommunityIcons name={m.icon === "car" ? "car-side" : "hand-wave"} size={18} color={m.color} />
-        </View>
-      ))}
-
-      {/* Pulse */}
-      <Animated.View style={[mapStyles.pulse, { left: UX - 34, top: UY - 34, opacity: pulseO }]} />
-
-      {/* User dot */}
-      <View style={[mapStyles.userDot, { left: UX - 11, top: UY - 11 }]}>
-        <View style={mapStyles.userDotInner} />
-      </View>
-
-      {/* Location pill */}
-      <View style={mapStyles.locationBar}>
-        <MaterialCommunityIcons name="navigation" size={14} color="#2d7a4f" />
-        <Text style={mapStyles.locationBarText}>Your location</Text>
-      </View>
-    </View>
-  );
-}
-
-const mapStyles = StyleSheet.create({
-  streetLabel: {
-    position: "absolute",
-    fontSize: 9,
-    fontFamily: "Inter_600SemiBold",
-    color: "#4a7a5a",
-    backgroundColor: "rgba(255,255,255,0.75)",
-    paddingHorizontal: 3,
-    paddingVertical: 1,
-    borderRadius: 3,
-  },
-  marker: {
-    position: "absolute",
-    width: 40, height: 40, borderRadius: 20,
-    backgroundColor: "#fff", borderWidth: 2,
-    alignItems: "center", justifyContent: "center",
-    shadowColor: "#000", shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15, shadowRadius: 6, elevation: 4,
-  },
-  pulse: {
-    position: "absolute",
-    width: 68, height: 68, borderRadius: 34,
-    backgroundColor: "#4a9eff",
-  },
-  userDot: {
-    position: "absolute",
-    width: 22, height: 22, borderRadius: 11,
-    backgroundColor: "#fff",
-    alignItems: "center", justifyContent: "center",
-    shadowColor: "#000", shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25, shadowRadius: 4, elevation: 6,
-  },
-  userDotInner: {
-    width: 14, height: 14, borderRadius: 7,
-    backgroundColor: "#4a9eff",
-  },
-  locationBar: {
-    position: "absolute",
-    top: Platform.OS === "web" ? 80 : 60,
-    alignSelf: "center",
-    flexDirection: "row", alignItems: "center", gap: 5,
-    backgroundColor: "rgba(255,255,255,0.92)",
-    paddingHorizontal: 14, paddingVertical: 8,
-    borderRadius: 999,
-    shadowColor: "#000", shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1, shadowRadius: 6, elevation: 4,
-  },
-  locationBarText: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#2b2b2b" },
-});
 
 // ── Quick form (2-step flow) ──────────────────────────────────────────────────
 type Mode = "request" | "offer";
@@ -725,7 +569,7 @@ export default function HomeScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: "#daeee4" }}>
       {/* Full-screen map */}
-      <HomeMap rideCount={rides.length} />
+      <HomeMap rides={rides} rideCount={rides.length} />
 
       {/* Bottom gradient fade — map bleeds into sheet */}
       <View style={styles.mapFade} pointerEvents="none" />
