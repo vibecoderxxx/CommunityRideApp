@@ -603,59 +603,72 @@ export default function HomeScreen() {
         style={styles.kavWrap}
         pointerEvents="box-none"
       >
-        {/* Collapsed sheet */}
         {!mode && (
           <View style={[styles.sheet, { paddingBottom: tabBarH + 10 }]}>
             <View style={styles.handleWrap}>
               <View style={styles.handle} />
             </View>
 
-            {/* Stats row */}
-            <View style={styles.statsRow}>
-              <View style={styles.statItem}>
-                <Text style={styles.statNum}>{offerCount}</Text>
-                <Text style={styles.statLbl}>Offers nearby</Text>
-              </View>
-              <View style={styles.statDivider} />
-              <View style={styles.statItem}>
-                <Text style={styles.statNum}>{requestCount}</Text>
-                <Text style={styles.statLbl}>Requests</Text>
-              </View>
-              <View style={styles.statDivider} />
-              <View style={styles.statItem}>
-                <Text style={styles.statNum}>48</Text>
-                <Text style={styles.statLbl}>Neighbours</Text>
+            <View style={styles.sectionCard}>
+              <Text style={styles.sectionTitle}>Your Neighbourhood</Text>
+              <Text style={styles.sectionSub}>Community rides near you</Text>
+              <View style={styles.pillRow}>
+                <View style={styles.pill}>
+                  <MaterialCommunityIcons name="car-hatchback" size={15} color="#1a1a1a" />
+                  <Text style={styles.pillTxt}>{offerCount} Offers</Text>
+                </View>
+                <View style={styles.pill}>
+                  <MaterialCommunityIcons name="hand-wave-outline" size={15} color="#1a1a1a" />
+                  <Text style={styles.pillTxt}>{requestCount} Requests</Text>
+                </View>
+                <View style={styles.pill}>
+                  <MaterialCommunityIcons name="account-group-outline" size={15} color="#1a1a1a" />
+                  <Text style={styles.pillTxt}>48 Neighbours</Text>
+                </View>
               </View>
             </View>
 
-            {/* Action cards */}
-            <View style={styles.cardRow}>
+            <Text style={styles.moreLbl}>RIDES</Text>
+            <View style={styles.sectionCard}>
               <TouchableOpacity
-                style={styles.actionCard}
+                style={styles.menuRow}
                 onPress={() => openSheet("request")}
-                activeOpacity={0.88}
+                activeOpacity={0.7}
               >
-                <View style={styles.cardIconArea}>
-                  <View style={styles.cardIconCircle}>
-                    <MaterialCommunityIcons name="car-hatchback" size={48} color="#555" />
-                  </View>
+                <View style={styles.menuIconCircle}>
+                  <MaterialCommunityIcons name="car-hatchback" size={20} color="#1a1a1a" />
                 </View>
-                <Text style={styles.cardTitle}>Need a Ride</Text>
-                <Text style={styles.cardSub}>Request from neighbours</Text>
+                <Text style={styles.menuRowTxt}>Need a Ride</Text>
+                <MaterialCommunityIcons name="chevron-right" size={22} color="#c0c0c0" />
               </TouchableOpacity>
-
+              <View style={styles.menuDivider} />
               <TouchableOpacity
-                style={styles.actionCard}
+                style={styles.menuRow}
                 onPress={() => openSheet("offer")}
-                activeOpacity={0.88}
+                activeOpacity={0.7}
               >
-                <View style={styles.cardIconArea}>
-                  <View style={styles.cardIconCircle}>
-                    <MaterialCommunityIcons name="steering" size={48} color="#555" />
-                  </View>
+                <View style={styles.menuIconCircle}>
+                  <MaterialCommunityIcons name="steering" size={20} color="#1a1a1a" />
                 </View>
-                <Text style={styles.cardTitle}>Give a Ride</Text>
-                <Text style={styles.cardSub}>Share your journey</Text>
+                <Text style={styles.menuRowTxt}>Give a Ride</Text>
+                <MaterialCommunityIcons name="chevron-right" size={22} color="#c0c0c0" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.bottomBtnRow}>
+              <TouchableOpacity
+                style={styles.btnOutline}
+                onPress={() => router.push("/(tabs)/feed" as any)}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.btnOutlineTxt}>Communities</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.btnFilled}
+                onPress={() => openSheet("request")}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.btnFilledTxt}>Request Ride</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -721,76 +734,63 @@ const styles = StyleSheet.create({
   },
   pointsBadgeTxt: { fontSize: 13, fontFamily: "Inter_700Bold", color: "#9a7200" },
 
-  /* Sheet */
   kavWrap: { position: "absolute", bottom: 0, left: 0, right: 0 },
   sheet: {
-    backgroundColor: "#ffffff",
+    backgroundColor: "#ECEEED",
     borderTopLeftRadius: 24, borderTopRightRadius: 24,
-    paddingHorizontal: 20, paddingTop: 4,
-    borderWidth: 1, borderBottomWidth: 0, borderColor: "#e8e8e8",
+    paddingHorizontal: 16, paddingTop: 4,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.06, shadowRadius: 12, elevation: 8,
+    shadowOpacity: 0.08, shadowRadius: 12, elevation: 8,
   },
   handleWrap: { alignItems: "center", paddingVertical: 10 },
-  handle: { width: 40, height: 4, backgroundColor: "#e4e4e4", borderRadius: 2 },
+  handle: { width: 40, height: 4, backgroundColor: "#c8c8c8", borderRadius: 2 },
 
-  /* Stats row */
-  statsRow: {
-    flexDirection: "row", alignItems: "center",
-    backgroundColor: "#fff", borderRadius: 14,
-    paddingVertical: 14, paddingHorizontal: 16,
-    marginBottom: 14,
-    borderWidth: 1, borderColor: "#e8e8e8",
-  },
-  statItem: { flex: 1, alignItems: "center", gap: 2 },
-  statIconBox: {
-    width: 34, height: 34, borderRadius: 11,
-    alignItems: "center", justifyContent: "center",
-  },
-  statNum: { fontSize: 18, fontFamily: "Inter_700Bold", color: "#1a1a1a" },
-  statLbl: { fontSize: 11, fontFamily: "Inter_400Regular", color: "#999" },
-  statDivider: { width: 1, height: 30, backgroundColor: "#e4e4e4", marginHorizontal: 2 },
-
-  /* Search bar */
-  searchBar: {
-    flexDirection: "row", alignItems: "center", gap: 10,
+  sectionCard: {
     backgroundColor: "#fff",
-    borderRadius: 14, paddingHorizontal: 14, paddingVertical: 13,
-    borderWidth: 1, borderColor: "#e8e8e8",
-    marginBottom: 14,
+    borderRadius: 16,
+    paddingHorizontal: 18, paddingVertical: 16,
+    marginBottom: 10,
   },
-  searchIconCircle: {
-    width: 32, height: 32, borderRadius: 16,
+  sectionTitle: { fontSize: 18, fontFamily: "Inter_700Bold", color: "#1a1a1a" },
+  sectionSub: { fontSize: 13, fontFamily: "Inter_400Regular", color: "#96A3AA", marginTop: 2, marginBottom: 14 },
+  pillRow: { flexDirection: "row", gap: 8 },
+  pill: {
+    flexDirection: "row", alignItems: "center", gap: 5,
+    backgroundColor: "#f5f5f5", borderRadius: 999,
+    paddingHorizontal: 12, paddingVertical: 8,
+  },
+  pillTxt: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#1a1a1a" },
+
+  moreLbl: {
+    fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#96A3AA",
+    letterSpacing: 0.5, marginBottom: 8, marginLeft: 4, marginTop: 4,
+  },
+
+  menuRow: {
+    flexDirection: "row", alignItems: "center",
+    paddingVertical: 16, paddingHorizontal: 4,
+  },
+  menuIconCircle: {
+    width: 36, height: 36, borderRadius: 18,
     backgroundColor: "#f5f5f5",
     alignItems: "center", justifyContent: "center",
+    marginRight: 14,
   },
-  searchPlaceholder: {
-    flex: 1, fontSize: 15, fontFamily: "Inter_400Regular", color: "#bbb",
+  menuRowTxt: { flex: 1, fontSize: 16, fontFamily: "Inter_500Medium", color: "#1a1a1a" },
+  menuDivider: { height: 1, backgroundColor: "#f0f0f0", marginLeft: 54 },
+
+  bottomBtnRow: { flexDirection: "row", gap: 12, marginTop: 12 },
+  btnOutline: {
+    flex: 1, borderRadius: 14, paddingVertical: 16,
+    backgroundColor: "#fff",
+    alignItems: "center", justifyContent: "center",
   },
-  searchArrow: {
-    width: 32, height: 32, borderRadius: 16,
+  btnOutlineTxt: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#1a1a1a" },
+  btnFilled: {
+    flex: 1, borderRadius: 14, paddingVertical: 16,
     backgroundColor: "#11D430",
     alignItems: "center", justifyContent: "center",
   },
-
-  /* Action cards */
-  cardRow: { flexDirection: "row", gap: 12 },
-  actionCard: {
-    flex: 1, backgroundColor: "#fff",
-    borderRadius: 16, paddingBottom: 18, overflow: "hidden",
-    shadowColor: "#000", shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08, shadowRadius: 16, elevation: 6,
-  },
-  cardIconArea: {
-    height: 100, alignItems: "center", justifyContent: "center",
-    backgroundColor: "#f5f5f5",
-    marginBottom: 14,
-  },
-  cardIconCircle: {
-    width: 72, height: 72,
-    alignItems: "center", justifyContent: "center",
-  },
-  cardTitle: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#1a1a1a", paddingHorizontal: 16 },
-  cardSub: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#999", marginTop: 3, paddingHorizontal: 16 },
+  btnFilledTxt: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#fff" },
 });
