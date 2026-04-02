@@ -648,29 +648,25 @@ export default function HomeScreen() {
               <TouchableOpacity
                 style={styles.actionCard}
                 onPress={() => openSheet("request")}
-                activeOpacity={0.92}
+                activeOpacity={0.88}
               >
-                <MaterialCommunityIcons name="hand-wave" size={24} color="#e8672a" />
+                <View style={styles.cardIconWrap}>
+                  <MaterialCommunityIcons name="hand-wave" size={36} color="#e8672a" />
+                </View>
                 <Text style={styles.cardTitle}>Need a Ride</Text>
                 <Text style={styles.cardSub}>Ask a neighbour for help</Text>
-                <View style={styles.cardBtn}>
-                  <Text style={styles.cardBtnTxt}>Request</Text>
-                  <MaterialCommunityIcons name="chevron-right" size={16} color="#fff" />
-                </View>
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={styles.actionCard}
                 onPress={() => openSheet("offer")}
-                activeOpacity={0.92}
+                activeOpacity={0.88}
               >
-                <MaterialCommunityIcons name="car-side" size={24} color="#3d8b5f" />
+                <View style={styles.cardIconWrap}>
+                  <MaterialCommunityIcons name="car-side" size={36} color="#3d8b5f" />
+                </View>
                 <Text style={styles.cardTitle}>Give a Ride</Text>
                 <Text style={styles.cardSub}>Share your journey</Text>
-                <View style={styles.cardBtn}>
-                  <Text style={styles.cardBtnTxt}>Offer</Text>
-                  <MaterialCommunityIcons name="chevron-right" size={16} color="#fff" />
-                </View>
               </TouchableOpacity>
             </View>
           </View>
@@ -793,16 +789,17 @@ const styles = StyleSheet.create({
   cardRow: { flexDirection: "row", gap: 12 },
   actionCard: {
     flex: 1, backgroundColor: "#fff",
-    borderRadius: 14, padding: 16,
-    borderWidth: 1, borderColor: "#e8e8e8",
-    gap: 6,
+    borderRadius: 16, paddingVertical: 20, paddingHorizontal: 14,
+    alignItems: "center",
+    shadowColor: "#000", shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08, shadowRadius: 16, elevation: 6,
   },
-  cardTitle: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#1a1a1a", marginTop: 6 },
-  cardSub: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#999", lineHeight: 17 },
-  cardBtn: {
-    flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4,
-    backgroundColor: "#3d8b5f", borderRadius: 10,
-    paddingVertical: 10, marginTop: 8,
+  cardIconWrap: {
+    width: 56, height: 56, borderRadius: 28,
+    backgroundColor: "#f7f7f7",
+    alignItems: "center", justifyContent: "center",
+    marginBottom: 10,
   },
-  cardBtnTxt: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: "#fff" },
+  cardTitle: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#1a1a1a" },
+  cardSub: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#999", marginTop: 3 },
 });
