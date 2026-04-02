@@ -655,22 +655,6 @@ export default function HomeScreen() {
               </TouchableOpacity>
             </View>
 
-            <View style={styles.bottomBtnRow}>
-              <TouchableOpacity
-                style={styles.btnOutline}
-                onPress={() => router.push("/(tabs)/feed" as any)}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.btnOutlineTxt}>Communities</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.btnFilled}
-                onPress={() => openSheet("request")}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.btnFilledTxt}>Request Ride</Text>
-              </TouchableOpacity>
-            </View>
           </View>
         )}
 
