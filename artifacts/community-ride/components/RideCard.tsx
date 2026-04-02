@@ -202,63 +202,47 @@ export default function RideCard({
             },
           ]}
         >
-          {/* ── Colored top strip ── */}
-          <View
-            style={[
-              styles.topStrip,
-              {
-                backgroundColor: accentLight,
-                borderTopLeftRadius: colors.radius,
-                borderTopRightRadius: colors.radius,
-              },
-            ]}
-          >
-            {/* Type pill */}
-            <View
-              style={[
-                styles.typePill,
-                { backgroundColor: accentColor },
-              ]}
-            >
-              <MaterialCommunityIcons
-                name={
-                  isRequest
-                    ? ride.wantsCompanion
-                      ? "account-group"
-                      : "hand-wave"
-                    : "car-arrow-right"
-                }
-                size={12}
-                color="#fff"
-              />
-              <Text style={styles.typePillText}>
-                {isRequest
-                  ? ride.wantsCompanion
-                    ? "Needs a Companion"
-                    : "Needs a Ride"
-                  : "Offering a Ride"}
-              </Text>
-            </View>
-
-            {isAccepted && (
-              <View
-                style={[
-                  styles.confirmedPill,
-                  { backgroundColor: colors.success + "25" },
-                ]}
-              >
-                <Feather name="check-circle" size={12} color={colors.success} />
-                <Text
-                  style={[styles.confirmedPillText, { color: colors.success }]}
-                >
-                  Confirmed
-                </Text>
-              </View>
-            )}
-          </View>
-
           {/* ── Body ── */}
           <View style={styles.body}>
+            {/* Type pill */}
+            <View style={styles.typePillRow}>
+              <View
+                style={[
+                  styles.typePill,
+                  { borderColor: accentColor },
+                ]}
+              >
+                <MaterialCommunityIcons
+                  name={
+                    isRequest
+                      ? ride.wantsCompanion
+                        ? "account-group"
+                        : "hand-wave"
+                      : "car-arrow-right"
+                  }
+                  size={12}
+                  color={accentColor}
+                />
+                <Text style={[styles.typePillText, { color: accentColor }]}>
+                  {isRequest
+                    ? ride.wantsCompanion
+                      ? "Needs a Companion"
+                      : "Needs a Ride"
+                    : "Offering a Ride"}
+                </Text>
+              </View>
+
+              {isAccepted && (
+                <View style={styles.confirmedPill}>
+                  <Feather name="check-circle" size={12} color={colors.success} />
+                  <Text
+                    style={[styles.confirmedPillText, { color: colors.success }]}
+                  >
+                    Confirmed
+                  </Text>
+                </View>
+              )}
+            </View>
             {/* Author */}
             <View style={styles.authorRow}>
               <View
@@ -510,21 +494,18 @@ const styles = StyleSheet.create({
   card: {
     marginBottom: 14,
     borderWidth: 1,
+    borderColor: "#e8e8e8",
+    backgroundColor: "#fff",
     overflow: "hidden",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.07,
-    shadowRadius: 12,
-    elevation: 4,
   },
 
-  /* Top strip */
-  topStrip: {
+  /* Body */
+  body: { padding: 16, gap: 14 },
+
+  typePillRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
     flexWrap: "wrap",
   },
   typePill: {
@@ -534,11 +515,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 999,
+    borderWidth: 1,
   },
   typePillText: {
     fontSize: 12,
-    fontFamily: "Inter_700Bold",
-    color: "#fff",
+    fontFamily: "Inter_600SemiBold",
   },
   confirmedPill: {
     flexDirection: "row",
@@ -552,9 +533,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: "Inter_600SemiBold",
   },
-
-  /* Body */
-  body: { padding: 16, gap: 12 },
 
   /* Author */
   authorRow: {

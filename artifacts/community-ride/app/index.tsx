@@ -24,7 +24,7 @@ export default function IndexRedirect() {
           backgroundColor: "#f4f7f4",
         }}
       >
-        <ActivityIndicator size="large" color="#2d7a4f" />
+        <ActivityIndicator size="large" color="#3d8b5f" />
       </View>
     );
   }

@@ -20,9 +20,9 @@ import {
   useUser,
 } from "@/context/UserContext";
 
-const PRIMARY = "#2d7a4f";
+const PRIMARY = "#3d8b5f";
 const ACCENT  = "#e8672a";
-const BG      = "#f4f7f4";
+const BG      = "#f8f8f8";
 
 // ── Level progress bar ────────────────────────────────────────────────────────
 function LevelBar({ points }: { points: number }) {
@@ -79,7 +79,7 @@ function StatBox({ value, label, icon, color }: { value: number; label: string; 
 }
 
 const statStyles = StyleSheet.create({
-  box:      { flex: 1, backgroundColor: "#fff", borderRadius: 16, padding: 14, alignItems: "center", gap: 6, shadowColor: "#000", shadowOpacity: 0.05, shadowRadius: 6, elevation: 2 },
+  box:      { flex: 1, backgroundColor: "#fff", borderRadius: 14, padding: 14, alignItems: "center", gap: 6, borderWidth: 1, borderColor: "#e8e8e8" },
   iconWrap: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   value:    { fontSize: 24, fontFamily: "Inter_700Bold", color: "#1a3a2a" },
   label:    { fontSize: 11, fontFamily: "Inter_500Medium", color: "#888", textAlign: "center" },
@@ -105,7 +105,7 @@ function AchievementBadge({ a }: { a: Achievement }) {
 }
 
 const achStyles = StyleSheet.create({
-  badge:       { width: 100, backgroundColor: "#fff", borderRadius: 16, padding: 12, alignItems: "center", gap: 4, shadowColor: "#000", shadowOpacity: 0.05, shadowRadius: 5, elevation: 2 },
+  badge:       { width: 100, backgroundColor: "#fff", borderRadius: 14, padding: 12, alignItems: "center", gap: 4, borderWidth: 1, borderColor: "#e8e8e8" },
   badgeLocked: { opacity: 0.5 },
   emoji:       { fontSize: 28 },
   label:       { fontSize: 12, fontFamily: "Inter_700Bold", color: "#1a3a2a", textAlign: "center" },
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   sectionLabel: { fontSize: 11, fontFamily: "Inter_700Bold", color: "#aaa", letterSpacing: 1.2, marginBottom: -6, marginTop: 4 },
 
   // Hero
-  heroCard: { alignItems: "center", paddingVertical: 24, backgroundColor: "#fff", borderRadius: 24, gap: 10, shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 },
+  heroCard: { alignItems: "center", paddingVertical: 24, backgroundColor: "#fff", borderRadius: 14, gap: 10, borderWidth: 1, borderColor: "#e8e8e8" },
   avatarRing: { width: 90, height: 90, borderRadius: 45, borderWidth: 3, alignItems: "center", justifyContent: "center" },
   avatar:     { width: 80, height: 80, borderRadius: 40, alignItems: "center", justifyContent: "center" },
   avatarLetter: { fontSize: 36, fontFamily: "Inter_700Bold", color: "#fff" },
@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
   levelPillTxt: { fontSize: 13, fontFamily: "Inter_700Bold", color: "#fff" },
 
   // Points
-  pointsCard: { backgroundColor: "#fff", borderRadius: 20, padding: 18, gap: 14, shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 },
+  pointsCard: { backgroundColor: "#fff", borderRadius: 14, padding: 18, gap: 14, borderWidth: 1, borderColor: "#e8e8e8" },
   pointsHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
   pointsTitle:  { flex: 1, fontSize: 16, fontFamily: "Inter_700Bold", color: "#1a3a2a" },
   pointsValue:  { fontSize: 28, fontFamily: "Inter_700Bold", color: PRIMARY },
@@ -336,13 +336,13 @@ const styles = StyleSheet.create({
   achRow: { gap: 10, paddingVertical: 4 },
 
   // History
-  historyCard: { backgroundColor: "#fff", borderRadius: 20, padding: 16, shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 },
+  historyCard: { backgroundColor: "#fff", borderRadius: 14, padding: 16, borderWidth: 1, borderColor: "#e8e8e8" },
   divider:     { height: 1, backgroundColor: "#f0f0ee" },
   emptyHistory: { alignItems: "center", gap: 8, paddingVertical: 24 },
   emptyHistoryTxt: { fontSize: 14, fontFamily: "Inter_400Regular", color: "#bbb", textAlign: "center" },
 
   // Levels
-  levelsCard:      { backgroundColor: "#fff", borderRadius: 20, overflow: "hidden", shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 8, elevation: 2, marginBottom: 8 },
+  levelsCard:      { backgroundColor: "#fff", borderRadius: 14, overflow: "hidden", borderWidth: 1, borderColor: "#e8e8e8", marginBottom: 8 },
   levelRow:        { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: "#f0f0ee" },
   levelRowActive:  { backgroundColor: "#f8fdf8" },
   levelEmoji:      { fontSize: 22 },

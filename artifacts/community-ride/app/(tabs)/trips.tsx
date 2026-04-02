@@ -14,10 +14,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ride, useRides } from "@/context/RideContext";
 import { useUser } from "@/context/UserContext";
 
-const PRIMARY  = "#2d7a4f";
+const PRIMARY  = "#3d8b5f";
 const ACCENT   = "#e8672a";
-const BG       = "#f4f7f4";
-const SUCCESS  = "#27ae60";
+const BG       = "#f8f8f8";
+const SUCCESS  = "#3d8b5f";
 
 // ── Sub-tab pill ─────────────────────────────────────────────────────────────
 function SubTab({
@@ -354,12 +354,10 @@ const styles = StyleSheet.create({
   // Card
   card: {
     backgroundColor: "#fff",
-    borderRadius: 20,
+    borderRadius: 14,
     overflow: "hidden",
-    shadowColor: "#000",
-    shadowOpacity: 0.07,
-    shadowRadius: 10,
-    elevation: 3,
+    borderWidth: 1,
+    borderColor: "#e8e8e8",
   },
   cardCompleted: { opacity: 0.88 },
   strip: {

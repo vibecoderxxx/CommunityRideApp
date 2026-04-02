@@ -73,8 +73,8 @@ function CommunityList({ onSelect }: { onSelect: (id: string) => void }) {
       {/* Location pill */}
       <View style={{ paddingHorizontal: 20, marginBottom: 20 }}>
         <View style={[styles.locationPill, { backgroundColor: "#e6f5ed" }]}>
-          <Feather name="map-pin" size={13} color="#2d7a4f" />
-          <Text style={[styles.locationPillTxt, { color: "#2d7a4f" }]}>
+          <Feather name="map-pin" size={13} color="#3d8b5f" />
+          <Text style={[styles.locationPillTxt, { color: "#3d8b5f" }]}>
             Showing communities within 2 miles
           </Text>
         </View>
@@ -134,70 +134,49 @@ function CommunityCard({
 }) {
   return (
     <TouchableOpacity
-      style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, marginHorizontal: 20 }]}
+      style={[styles.card, { marginHorizontal: 20 }]}
       onPress={onPress}
-      activeOpacity={0.88}
+      activeOpacity={0.92}
     >
-      {/* Colored header band */}
-      <View style={[styles.cardBanner, { backgroundColor: community.color + "18" }]}>
-        <View style={[styles.cardEmojiCircle, { backgroundColor: community.color + "28" }]}>
-          <Text style={styles.cardEmoji}>{community.emoji}</Text>
-        </View>
+      <View style={styles.cardHeader}>
+        <Text style={styles.cardEmoji}>{community.emoji}</Text>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.cardName, { color: colors.foreground }]}>{community.name}</Text>
+          <Text style={styles.cardName}>{community.name}</Text>
           <View style={styles.neighborhoodRow}>
-            <Feather name="map-pin" size={11} color={community.color} />
-            <Text style={[styles.cardNeighborhood, { color: community.color }]}>
-              {community.neighborhood}
-            </Text>
+            <Feather name="map-pin" size={11} color="#999" />
+            <Text style={styles.cardNeighborhood}>{community.neighborhood}</Text>
           </View>
         </View>
         {joined && (
           <View style={styles.joinedBadge}>
-            <Feather name="check-circle" size={14} color="#2d7a4f" />
-            <Text style={styles.joinedBadgeTxt}>Joined</Text>
+            <Feather name="check-circle" size={13} color="#3d8b5f" />
           </View>
         )}
       </View>
 
-      {/* Body */}
-      <View style={styles.cardBody}>
-        <Text style={[styles.cardDesc, { color: colors.mutedForeground }]} numberOfLines={2}>
-          {community.description}
+      <Text style={styles.cardDesc} numberOfLines={2}>
+        {community.description}
+      </Text>
+
+      <View style={styles.cardFooter}>
+        <Text style={styles.cardMeta}>
+          {community.distanceMi} mi  ·  {community.memberCount} members
         </Text>
 
-        {/* Footer */}
-        <View style={styles.cardFooter}>
-          <View style={styles.cardChips}>
-            <View style={[styles.chip, { backgroundColor: colors.background }]}>
-              <Feather name="navigation" size={11} color={colors.mutedForeground} />
-              <Text style={[styles.chipTxt, { color: colors.mutedForeground }]}>
-                {community.distanceMi} mi
-              </Text>
-            </View>
-            <View style={[styles.chip, { backgroundColor: colors.background }]}>
-              <Feather name="users" size={11} color={colors.mutedForeground} />
-              <Text style={[styles.chipTxt, { color: colors.mutedForeground }]}>
-                {community.memberCount}
-              </Text>
-            </View>
-          </View>
-
-          <TouchableOpacity
-            style={[
-              styles.joinBtn,
-              joined
-                ? { backgroundColor: "#e6f5ed", borderColor: "#2d7a4f" }
-                : { backgroundColor: community.color, borderColor: community.color },
-            ]}
-            onPress={(e) => { e.stopPropagation?.(); onJoin(); }}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.joinBtnTxt, { color: joined ? "#2d7a4f" : "#fff" }]}>
-              {joined ? "Leave" : "Join"}
-            </Text>
-          </TouchableOpacity>
-        </View>
+        <TouchableOpacity
+          style={[
+            styles.joinBtn,
+            joined
+              ? { backgroundColor: "#fff", borderColor: "#e0e0e0" }
+              : { backgroundColor: "#3d8b5f", borderColor: "#3d8b5f" },
+          ]}
+          onPress={(e) => { e.stopPropagation?.(); onJoin(); }}
+          activeOpacity={0.8}
+        >
+          <Text style={[styles.joinBtnTxt, { color: joined ? "#666" : "#fff" }]}>
+            {joined ? "Leave" : "Join"}
+          </Text>
+        </TouchableOpacity>
       </View>
     </TouchableOpacity>
   );
@@ -260,13 +239,13 @@ function CommunityDetail({
           style={[
             styles.joinBtn,
             isJoined
-              ? { backgroundColor: "#e6f5ed", borderColor: "#2d7a4f" }
+              ? { backgroundColor: "#e6f5ed", borderColor: "#3d8b5f" }
               : { backgroundColor: community.color + "18", borderColor: community.color },
           ]}
           onPress={() => isJoined ? leave(communityId) : join(communityId)}
           activeOpacity={0.8}
         >
-          <Text style={[styles.joinBtnTxt, { color: isJoined ? "#2d7a4f" : community.color }]}>
+          <Text style={[styles.joinBtnTxt, { color: isJoined ? "#3d8b5f" : community.color }]}>
             {isJoined ? "Joined ✓" : "Join"}
           </Text>
         </TouchableOpacity>
@@ -532,7 +511,7 @@ function MiniRideCard({
 }) {
   const isOwn = ride.authorName === (currentUser || "You");
   const isAccepted = !!ride.acceptedBy;
-  const typeColor = ride.type === "request" ? "#e8672a" : "#2d7a4f";
+  const typeColor = ride.type === "request" ? "#e8672a" : "#3d8b5f";
 
   return (
     <View style={[styles.rideCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -572,13 +551,13 @@ function MiniRideCard({
         <TouchableOpacity
           style={[
             styles.acceptBtn,
-            { backgroundColor: isAccepted ? "#e6f5ed" : color, borderColor: isAccepted ? "#2d7a4f" : "transparent" },
+            { backgroundColor: isAccepted ? "#e6f5ed" : color, borderColor: isAccepted ? "#3d8b5f" : "transparent" },
           ]}
           onPress={onAccept}
           disabled={isAccepted}
           activeOpacity={0.85}
         >
-          <Text style={[styles.acceptBtnTxt, { color: isAccepted ? "#2d7a4f" : "#fff" }]}>
+          <Text style={[styles.acceptBtnTxt, { color: isAccepted ? "#3d8b5f" : "#fff" }]}>
             {isAccepted ? `Accepted by ${ride.acceptedBy}` : ride.type === "request" ? "Offer to Help" : "Join this Ride"}
           </Text>
         </TouchableOpacity>
@@ -621,26 +600,24 @@ const styles = StyleSheet.create({
   locationPill: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
   locationPillTxt: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
 
-  card: { borderRadius: 18, borderWidth: 1.5, marginBottom: 16, overflow: "hidden" },
+  card: {
+    borderRadius: 14, borderWidth: 1, borderColor: "#e8e8e8",
+    backgroundColor: "#fff", marginBottom: 14, padding: 16,
+  },
 
-  cardBanner: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
-  cardEmojiCircle: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  cardHeader: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 10 },
   cardEmoji: { fontSize: 24 },
-  cardName: { fontSize: 16, fontFamily: "Inter_700Bold", marginBottom: 3 },
+  cardName: { fontSize: 16, fontFamily: "Inter_700Bold", color: "#1a1a1a", marginBottom: 2 },
   neighborhoodRow: { flexDirection: "row", alignItems: "center", gap: 4 },
-  cardNeighborhood: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
-  joinedBadge: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: "#e6f5ed", borderRadius: 999 },
-  joinedBadgeTxt: { fontSize: 12, fontFamily: "Inter_700Bold", color: "#2d7a4f" },
+  cardNeighborhood: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#999" },
+  joinedBadge: { padding: 4 },
 
-  cardBody: { paddingHorizontal: 16, paddingBottom: 14 },
-  cardDesc: { fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 19, marginBottom: 12 },
+  cardDesc: { fontSize: 13, fontFamily: "Inter_400Regular", color: "#888", lineHeight: 19, marginBottom: 14 },
   cardFooter: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  cardChips: { flexDirection: "row", gap: 8 },
-  chip: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
-  chipTxt: { fontSize: 12, fontFamily: "Inter_500Medium" },
+  cardMeta: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#aaa" },
 
-  joinBtn: { paddingHorizontal: 18, paddingVertical: 8, borderRadius: 999, borderWidth: 1.5 },
-  joinBtnTxt: { fontSize: 13, fontFamily: "Inter_700Bold" },
+  joinBtn: { paddingHorizontal: 20, paddingVertical: 8, borderRadius: 10, borderWidth: 1 },
+  joinBtnTxt: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
 
   /* Detail header */
   detailHeader: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1 },
@@ -655,7 +632,7 @@ const styles = StyleSheet.create({
   tabBadgeTxt: { fontSize: 10, fontFamily: "Inter_700Bold" },
 
   /* Rides */
-  rideCard: { borderRadius: 16, borderWidth: 1.5, padding: 14, marginBottom: 14 },
+  rideCard: { borderRadius: 14, borderWidth: 1, borderColor: "#e8e8e8", backgroundColor: "#fff", padding: 14, marginBottom: 14 },
   rideTypeBadge: { alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   rideTypeTxt: { fontSize: 11, fontFamily: "Inter_700Bold", letterSpacing: 0.3 },
   rideAvatar: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
@@ -667,11 +644,11 @@ const styles = StyleSheet.create({
   rideMeta: { marginTop: 10, paddingTop: 10, borderTopWidth: 1 },
   rideMetaTxt: { fontSize: 12, fontFamily: "Inter_500Medium" },
   rideNote: { fontSize: 12, fontFamily: "Inter_400Regular", fontStyle: "italic", marginTop: 2 },
-  acceptBtn: { marginTop: 12, paddingVertical: 11, borderRadius: 12, alignItems: "center", borderWidth: 1.5 },
+  acceptBtn: { marginTop: 12, paddingVertical: 11, borderRadius: 10, alignItems: "center", borderWidth: 1 },
   acceptBtnTxt: { fontSize: 14, fontFamily: "Inter_700Bold" },
 
   fabWrap: { position: "absolute", right: 20, alignItems: "flex-end", gap: 10 },
-  fab: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.18, shadowOffset: { width: 0, height: 4 }, shadowRadius: 8, elevation: 6 },
+  fab: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.08, shadowOffset: { width: 0, height: 2 }, shadowRadius: 6, elevation: 4 },
   joinNudge: { paddingHorizontal: 18, paddingVertical: 12, borderRadius: 14 },
   joinNudgeTxt: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#fff" },
 
@@ -682,8 +659,8 @@ const styles = StyleSheet.create({
   typeRow: { flexDirection: "row", gap: 8, marginBottom: 4 },
   typeBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, alignItems: "center", backgroundColor: "#f0f0f0" },
   typeBtnTxt: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
-  field: { borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, fontFamily: "Inter_400Regular" },
-  submitBtn: { paddingVertical: 14, borderRadius: 14, alignItems: "center", marginTop: 4 },
+  field: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, fontFamily: "Inter_400Regular" },
+  submitBtn: { paddingVertical: 14, borderRadius: 10, alignItems: "center", marginTop: 4 },
   submitBtnTxt: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#fff" },
 
   /* Chat */

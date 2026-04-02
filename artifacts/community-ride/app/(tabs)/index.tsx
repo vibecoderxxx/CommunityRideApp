@@ -86,7 +86,7 @@ function LocationField({
         onPress={() => setOpen(true)}
         style={[
           qf.inputRow,
-          open && { borderColor: "#2d7a4f", borderWidth: 1.5 },
+          open && { borderColor: "#3d8b5f", borderWidth: 1.5 },
           error && !open && { borderColor: "#e8672a", borderWidth: 1.5 },
         ]}
       >
@@ -229,7 +229,7 @@ function QuickForm({ mode, onClose, onSubmit }: {
       {step === 1 && (
         <>
           <LocationField
-            label="From" iconName="map-marker" iconColor="#2d7a4f"
+            label="From" iconName="map-marker" iconColor="#3d8b5f"
             value={from} onChange={setFrom} placeholder="Starting point"
           />
           <LocationField
@@ -262,7 +262,7 @@ function QuickForm({ mode, onClose, onSubmit }: {
             <>
               <Pressable style={qf.toggleRow} onPress={() => setCompanion(!companion)}>
                 <View style={qf.toggleLeft}>
-                  <MaterialCommunityIcons name="account-heart" size={20} color="#2d7a4f" />
+                  <MaterialCommunityIcons name="account-heart" size={20} color="#3d8b5f" />
                   <Text style={qf.toggleTitle}>Need a companion?</Text>
                 </View>
                 <View style={[qf.toggle, companion && qf.toggleOn]}>
@@ -280,7 +280,7 @@ function QuickForm({ mode, onClose, onSubmit }: {
                     >
                       <MaterialCommunityIcons
                         name={opt.icon as any} size={22}
-                        color={companionType === opt.id ? "#fff" : "#2d7a4f"}
+                        color={companionType === opt.id ? "#fff" : "#3d8b5f"}
                       />
                       <Text style={[qf.compTxt, companionType === opt.id && qf.compTxtActive]}>
                         {opt.label}
@@ -316,7 +316,7 @@ function QuickForm({ mode, onClose, onSubmit }: {
           {/* Route summary */}
           <View style={qf.routeSummary}>
             <View style={qf.routeRow}>
-              <MaterialCommunityIcons name="map-marker" size={14} color="#2d7a4f" />
+              <MaterialCommunityIcons name="map-marker" size={14} color="#3d8b5f" />
               <Text style={qf.routeTxt} numberOfLines={1}>{from || "Your location"}</Text>
             </View>
             <View style={qf.routeDivider} />
@@ -380,7 +380,7 @@ const qf = StyleSheet.create({
   headerTitle: { fontSize: 17, fontFamily: "Inter_700Bold", color: "#1a1a1a" },
   stepDots: { flexDirection: "row", gap: 5, alignItems: "center", width: 34, justifyContent: "flex-end" },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#d9d9d9" },
-  dotActive: { backgroundColor: "#2d7a4f", width: 16 },
+  dotActive: { backgroundColor: "#3d8b5f", width: 16 },
   // Labels
   label: {
     fontSize: 11, fontFamily: "Inter_600SemiBold", color: "#888",
@@ -416,7 +416,7 @@ const qf = StyleSheet.create({
     paddingHorizontal: 20, paddingVertical: 8,
     borderRadius: 999, borderWidth: 1.5, borderColor: "#e0e0e0", backgroundColor: "#fff",
   },
-  pillActive: { backgroundColor: "#2d7a4f", borderColor: "transparent" },
+  pillActive: { backgroundColor: "#3d8b5f", borderColor: "transparent" },
   pillTxt: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#555" },
   pillTxtActive: { color: "#fff" },
   // Companion toggle row
@@ -431,7 +431,7 @@ const qf = StyleSheet.create({
     width: 42, height: 24, borderRadius: 12, backgroundColor: "#ddd",
     justifyContent: "center", padding: 2,
   },
-  toggleOn: { backgroundColor: "#2d7a4f" },
+  toggleOn: { backgroundColor: "#3d8b5f" },
   toggleThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: "#fff" },
   toggleThumbOn: { alignSelf: "flex-end" },
   // Companion type 2×2 grid
@@ -441,13 +441,13 @@ const qf = StyleSheet.create({
     backgroundColor: "#e6f5ed", borderRadius: 12,
     paddingVertical: 12, borderWidth: 1.5, borderColor: "transparent",
   },
-  compCardActive: { backgroundColor: "#2d7a4f", borderColor: "#2d7a4f" },
-  compTxt: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#2d7a4f", textAlign: "center" },
+  compCardActive: { backgroundColor: "#3d8b5f", borderColor: "#3d8b5f" },
+  compTxt: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#3d8b5f", textAlign: "center" },
   compTxtActive: { color: "#fff" },
   // Next button
   nextBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center",
-    gap: 8, backgroundColor: "#2d7a4f", borderRadius: 999,
+    gap: 8, backgroundColor: "#3d8b5f", borderRadius: 999,
     paddingVertical: 14, marginTop: 8, marginBottom: 0,
   },
   nextTxt: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#fff" },
@@ -464,7 +464,7 @@ const qf = StyleSheet.create({
     alignItems: "center", paddingHorizontal: 14, paddingVertical: 8,
     borderRadius: 10, borderWidth: 1.5, borderColor: "#e0e0e0", backgroundColor: "#fff",
   },
-  dateChipActive: { backgroundColor: "#2d7a4f", borderColor: "transparent" },
+  dateChipActive: { backgroundColor: "#3d8b5f", borderColor: "transparent" },
   dateLabel: { fontSize: 12, fontFamily: "Inter_700Bold", color: "#555" },
   dateLabelActive: { color: "#fff" },
   dateShort: { fontSize: 11, fontFamily: "Inter_400Regular", color: "#999", marginTop: 1 },
@@ -478,8 +478,8 @@ const qf = StyleSheet.create({
   drumWrap: { overflow: "hidden" },
   drumRail: {
     position: "absolute", top: ITEM_H, left: 8, right: 8, height: ITEM_H,
-    borderTopWidth: 1.5, borderBottomWidth: 1.5, borderColor: "#2d7a4f40",
-    backgroundColor: "#2d7a4f0a", borderRadius: 8, zIndex: 1,
+    borderTopWidth: 1.5, borderBottomWidth: 1.5, borderColor: "#3d8b5f40",
+    backgroundColor: "#3d8b5f0a", borderRadius: 8, zIndex: 1,
   },
   drumTxt: { fontSize: 18, fontFamily: "Inter_400Regular", color: "#c0c0c0" },
   drumTxtActive: { fontSize: 20, fontFamily: "Inter_700Bold", color: "#1a1a1a" },
@@ -490,7 +490,7 @@ const qf = StyleSheet.create({
   // Submit
   submitBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center",
-    gap: 8, backgroundColor: "#2d7a4f", borderRadius: 999,
+    gap: 8, backgroundColor: "#3d8b5f", borderRadius: 999,
     paddingVertical: 14, marginTop: 4,
   },
   submitTxt: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#fff" },
@@ -635,7 +635,7 @@ export default function HomeScreen() {
               activeOpacity={0.88}
             >
               <View style={styles.searchIconCircle}>
-                <MaterialCommunityIcons name="map-search" size={19} color="#2d7a4f" />
+                <MaterialCommunityIcons name="map-search" size={19} color="#3d8b5f" />
               </View>
               <Text style={styles.searchPlaceholder}>Where are you going?</Text>
               <View style={styles.searchArrow}>
@@ -645,49 +645,31 @@ export default function HomeScreen() {
 
             {/* Action cards */}
             <View style={styles.cardRow}>
-              {/* Need a Ride */}
               <TouchableOpacity
                 style={styles.actionCard}
                 onPress={() => openSheet("request")}
-                activeOpacity={0.88}
+                activeOpacity={0.92}
               >
-                <View style={[styles.cardTop, { backgroundColor: "#fff5f0" }]}>
-                  <View style={styles.cardIconRing}>
-                    <MaterialCommunityIcons name="hand-wave" size={30} color="#e8672a" />
-                  </View>
-                  <View style={[styles.cardTopBadge, { backgroundColor: "#e8672a" }]}>
-                    <Text style={styles.cardTopBadgeTxt}>Rider</Text>
-                  </View>
-                </View>
-                <View style={styles.cardBody}>
-                  <Text style={styles.cardTitle}>Need a Ride</Text>
-                  <Text style={styles.cardSub}>Ask a neighbour for help getting around</Text>
-                  <View style={[styles.cardCta, { backgroundColor: "#fff0e8" }]}>
-                    <Text style={[styles.cardCtaTxt, { color: "#e8672a" }]}>Request →</Text>
-                  </View>
+                <MaterialCommunityIcons name="hand-wave" size={24} color="#e8672a" />
+                <Text style={styles.cardTitle}>Need a Ride</Text>
+                <Text style={styles.cardSub}>Ask a neighbour for help</Text>
+                <View style={styles.cardBtn}>
+                  <Text style={styles.cardBtnTxt}>Request</Text>
+                  <MaterialCommunityIcons name="chevron-right" size={16} color="#fff" />
                 </View>
               </TouchableOpacity>
 
-              {/* Give a Ride */}
               <TouchableOpacity
                 style={styles.actionCard}
                 onPress={() => openSheet("offer")}
-                activeOpacity={0.88}
+                activeOpacity={0.92}
               >
-                <View style={[styles.cardTop, { backgroundColor: "#f0faf4" }]}>
-                  <View style={styles.cardIconRing}>
-                    <MaterialCommunityIcons name="car-side" size={30} color="#2d7a4f" />
-                  </View>
-                  <View style={[styles.cardTopBadge, { backgroundColor: "#2d7a4f" }]}>
-                    <Text style={styles.cardTopBadgeTxt}>Driver</Text>
-                  </View>
-                </View>
-                <View style={styles.cardBody}>
-                  <Text style={styles.cardTitle}>Give a Ride</Text>
-                  <Text style={styles.cardSub}>Share your journey with neighbours</Text>
-                  <View style={[styles.cardCta, { backgroundColor: "#e6f5ed" }]}>
-                    <Text style={[styles.cardCtaTxt, { color: "#2d7a4f" }]}>Offer →</Text>
-                  </View>
+                <MaterialCommunityIcons name="car-side" size={24} color="#3d8b5f" />
+                <Text style={styles.cardTitle}>Give a Ride</Text>
+                <Text style={styles.cardSub}>Share your journey</Text>
+                <View style={styles.cardBtn}>
+                  <Text style={styles.cardBtnTxt}>Offer</Text>
+                  <MaterialCommunityIcons name="chevron-right" size={16} color="#fff" />
                 </View>
               </TouchableOpacity>
             </View>
@@ -729,16 +711,16 @@ const styles = StyleSheet.create({
   topBar: {
     position: "absolute", left: 14, right: 14,
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-    backgroundColor: "rgba(255,255,255,0.86)",
-    borderRadius: 22, paddingHorizontal: 14, paddingVertical: 10,
-    borderWidth: 1, borderColor: "rgba(255,255,255,0.95)",
-    shadowColor: "#000", shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.13, shadowRadius: 18, elevation: 10,
+    backgroundColor: "#fff",
+    borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10,
+    borderWidth: 1, borderColor: "#e8e8e8",
+    shadowColor: "#000", shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06, shadowRadius: 8, elevation: 3,
   },
   topBarLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
   avatar: {
     width: 42, height: 42, borderRadius: 21,
-    backgroundColor: "#2d7a4f",
+    backgroundColor: "#3d8b5f",
     alignItems: "center", justifyContent: "center",
     borderWidth: 2.5, borderColor: "#fff",
   },
@@ -748,11 +730,9 @@ const styles = StyleSheet.create({
 
   pointsBadge: {
     flexDirection: "row", alignItems: "center", gap: 5,
-    backgroundColor: "#fffbea",
+    backgroundColor: "#f8f8f8",
     borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7,
-    borderWidth: 1.5, borderColor: "#f2d060",
-    shadowColor: "#c89a10", shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15, shadowRadius: 6, elevation: 4,
+    borderWidth: 1, borderColor: "#e8e8e8",
   },
   pointsBadgeTxt: { fontSize: 13, fontFamily: "Inter_700Bold", color: "#9a7200" },
 
@@ -760,11 +740,12 @@ const styles = StyleSheet.create({
   kavWrap: { position: "absolute", bottom: 0, left: 0, right: 0 },
   sheet: {
     backgroundColor: "#ffffff",
-    borderTopLeftRadius: 30, borderTopRightRadius: 30,
+    borderTopLeftRadius: 24, borderTopRightRadius: 24,
     paddingHorizontal: 20, paddingTop: 4,
-    shadowColor: "#2d7a4f",
-    shadowOffset: { width: 0, height: -6 },
-    shadowOpacity: 0.10, shadowRadius: 20, elevation: 20,
+    borderWidth: 1, borderBottomWidth: 0, borderColor: "#e8e8e8",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.06, shadowRadius: 12, elevation: 8,
   },
   handleWrap: { alignItems: "center", paddingVertical: 10 },
   handle: { width: 40, height: 4, backgroundColor: "#e4e4e4", borderRadius: 2 },
@@ -772,10 +753,10 @@ const styles = StyleSheet.create({
   /* Stats row */
   statsRow: {
     flexDirection: "row", alignItems: "center",
-    backgroundColor: "#f7f9f8", borderRadius: 18,
+    backgroundColor: "#fff", borderRadius: 14,
     paddingVertical: 14, paddingHorizontal: 16,
     marginBottom: 14,
-    borderWidth: 1, borderColor: "#eef0ee",
+    borderWidth: 1, borderColor: "#e8e8e8",
   },
   statItem: { flex: 1, alignItems: "center", gap: 2 },
   statIconBox: {
@@ -788,62 +769,40 @@ const styles = StyleSheet.create({
 
   /* Search bar */
   searchBar: {
-    flexDirection: "row", alignItems: "center", gap: 12,
-    backgroundColor: "#f5f9f6",
-    borderRadius: 18, paddingHorizontal: 14, paddingVertical: 13,
-    borderWidth: 1.5, borderColor: "#cce8d8",
+    flexDirection: "row", alignItems: "center", gap: 10,
+    backgroundColor: "#fff",
+    borderRadius: 14, paddingHorizontal: 14, paddingVertical: 13,
+    borderWidth: 1, borderColor: "#e8e8e8",
     marginBottom: 14,
-    shadowColor: "#2d7a4f", shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.07, shadowRadius: 8, elevation: 2,
   },
   searchIconCircle: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: "#e2f3ea",
+    width: 32, height: 32, borderRadius: 16,
+    backgroundColor: "#f5f5f5",
     alignItems: "center", justifyContent: "center",
   },
   searchPlaceholder: {
-    flex: 1, fontSize: 15, fontFamily: "Inter_500Medium", color: "#b0b8b2",
+    flex: 1, fontSize: 15, fontFamily: "Inter_400Regular", color: "#bbb",
   },
   searchArrow: {
-    width: 34, height: 34, borderRadius: 17,
-    backgroundColor: "#2d7a4f",
+    width: 32, height: 32, borderRadius: 16,
+    backgroundColor: "#3d8b5f",
     alignItems: "center", justifyContent: "center",
-    shadowColor: "#2d7a4f", shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.35, shadowRadius: 6, elevation: 4,
   },
 
   /* Action cards */
   cardRow: { flexDirection: "row", gap: 12 },
   actionCard: {
-    flex: 1, borderRadius: 22, overflow: "hidden",
-    borderWidth: 1.5, borderColor: "#f0f0f0",
-    shadowColor: "#000", shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.07, shadowRadius: 10, elevation: 3,
+    flex: 1, backgroundColor: "#fff",
+    borderRadius: 14, padding: 16,
+    borderWidth: 1, borderColor: "#e8e8e8",
+    gap: 6,
   },
-  cardTop: {
-    paddingTop: 18, paddingHorizontal: 16, paddingBottom: 16,
-    alignItems: "flex-start",
-    position: "relative",
+  cardTitle: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#1a1a1a", marginTop: 6 },
+  cardSub: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#999", lineHeight: 17 },
+  cardBtn: {
+    flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4,
+    backgroundColor: "#3d8b5f", borderRadius: 10,
+    paddingVertical: 10, marginTop: 8,
   },
-  cardIconRing: {
-    width: 58, height: 58, borderRadius: 29,
-    backgroundColor: "rgba(255,255,255,0.7)",
-    alignItems: "center", justifyContent: "center",
-    marginBottom: 8,
-  },
-  cardTopBadge: {
-    position: "absolute", top: 12, right: 12,
-    paddingHorizontal: 8, paddingVertical: 3,
-    borderRadius: 999,
-  },
-  cardTopBadgeTxt: { fontSize: 10, fontFamily: "Inter_700Bold", color: "#fff" },
-  cardBody: { backgroundColor: "#fff", padding: 14 },
-  cardTitle: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#111", marginBottom: 4 },
-  cardSub: { fontSize: 11, fontFamily: "Inter_400Regular", color: "#aaa", lineHeight: 15, marginBottom: 12 },
-  cardCta: {
-    alignSelf: "flex-start",
-    paddingHorizontal: 12, paddingVertical: 6,
-    borderRadius: 999,
-  },
-  cardCtaTxt: { fontSize: 12, fontFamily: "Inter_700Bold" },
+  cardBtnTxt: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: "#fff" },
 });

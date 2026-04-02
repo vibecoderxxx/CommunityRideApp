@@ -1,41 +1,41 @@
 const colors = {
   light: {
-    text: "#111a11",
-    tint: "#2d7a4f",
+    text: "#1a1a1a",
+    tint: "#3d8b5f",
 
-    background: "#f4f7f4",
-    foreground: "#111a11",
+    background: "#f8f8f8",
+    foreground: "#1a1a1a",
 
     card: "#ffffff",
-    cardForeground: "#111a11",
+    cardForeground: "#1a1a1a",
 
-    primary: "#2d7a4f",
-    primaryDark: "#1f5a39",
+    primary: "#3d8b5f",
+    primaryDark: "#2d7a4f",
     primaryForeground: "#ffffff",
 
-    secondary: "#e8f5ee",
-    secondaryForeground: "#1a2e1a",
+    secondary: "#f0f7f2",
+    secondaryForeground: "#1a1a1a",
 
-    muted: "#eef2eb",
-    mutedForeground: "#6b7b6b",
+    muted: "#f5f5f5",
+    mutedForeground: "#999999",
 
     accent: "#e8672a",
-    accentLight: "#fff0e8",
+    accentLight: "#fff5f0",
     accentForeground: "#ffffff",
 
     destructive: "#d94040",
     destructiveForeground: "#ffffff",
 
-    border: "#dce8dc",
-    input: "#dce8dc",
+    border: "#e8e8e8",
+    input: "#e8e8e8",
 
-    success: "#27ae60",
+    success: "#3d8b5f",
     successForeground: "#ffffff",
 
-    overlay: "rgba(17, 26, 17, 0.55)",
+    overlay: "rgba(0, 0, 0, 0.45)",
   },
 
-  radius: 20,
+  radius: 14,
 };
 
 export default colors;

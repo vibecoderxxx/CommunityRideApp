@@ -52,8 +52,8 @@ function ClassicTabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: "#2b2b2b",
-        tabBarInactiveTintColor: "#a0a0a0",
+        tabBarActiveTintColor: "#3d8b5f",
+        tabBarInactiveTintColor: "#b0b0b0",
         headerShown: false,
         tabBarStyle: {
           position: "absolute",

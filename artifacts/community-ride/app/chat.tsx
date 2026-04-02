@@ -18,7 +18,7 @@ import { useRides } from "@/context/RideContext";
 import { useUser } from "@/context/UserContext";
 import { useColors } from "@/hooks/useColors";
 
-const PRIMARY = "#2d7a4f";
+const PRIMARY = "#3d8b5f";
 
 export default function ChatScreen() {
   const { rideId, driverName } = useLocalSearchParams<{

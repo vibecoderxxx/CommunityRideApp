@@ -91,6 +91,21 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
 
+### `artifacts/community-ride` (`@workspace/community-ride`)
+
+React Native/Expo mobile app for community carpooling. Uses AsyncStorage for data persistence.
+
+**Design System:**
+- Primary green: `#3d8b5f`
+- Accent orange: `#e8672a`
+- Background: `#f8f8f8`
+- Card: white `#fff` with `borderWidth: 1`, `borderColor: #e8e8e8`, `borderRadius: 14`
+- Minimal shadows (or none — prefer border-only cards)
+- Typography: Inter font family (Bold, SemiBold, Regular, Medium)
+- Buttons: Green filled for primary, outlined for secondary, `borderRadius: 10`
+- Color constants: `constants/colors.ts`, hook: `hooks/useColors.ts`
+- Map: react-leaflet (web) + react-native-maps (native) with OpenStreetMap tiles
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.

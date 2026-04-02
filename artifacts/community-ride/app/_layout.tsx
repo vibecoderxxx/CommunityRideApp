@@ -37,8 +37,8 @@ function RootStack() {
         name="request"
         options={{
           title: "Request a Ride",
-          headerStyle:      { backgroundColor: "#f4f7f4" },
-          headerTintColor:  "#2d7a4f",
+          headerStyle:      { backgroundColor: "#f8f8f8" },
+          headerTintColor:  "#3d8b5f",
           headerTitleStyle: { fontFamily: "Inter_700Bold", fontSize: 18 },
           headerShadowVisible: false,
         }}
@@ -47,8 +47,8 @@ function RootStack() {
         name="offer"
         options={{
           title: "Offer a Ride",
-          headerStyle:      { backgroundColor: "#f4f7f4" },
-          headerTintColor:  "#2d7a4f",
+          headerStyle:      { backgroundColor: "#f8f8f8" },
+          headerTintColor:  "#3d8b5f",
           headerTitleStyle: { fontFamily: "Inter_700Bold", fontSize: 18 },
           headerShadowVisible: false,
         }}
@@ -86,7 +86,7 @@ export default function RootLayout() {
   if (!fontsLoaded && !fontError) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#f4f7f4" }}>
-        <ActivityIndicator size="large" color="#2d7a4f" />
+        <ActivityIndicator size="large" color="#3d8b5f" />
       </View>
     );
   }
