@@ -628,7 +628,6 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            <Text style={styles.moreLbl}>RIDES</Text>
             <View style={styles.sectionCard}>
               <TouchableOpacity
                 style={styles.menuRow}
