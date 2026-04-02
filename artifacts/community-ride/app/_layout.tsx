@@ -16,6 +16,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ChatProvider } from "@/context/ChatContext";
+import { CommunityProvider } from "@/context/CommunityContext";
 import { RideProvider } from "@/context/RideContext";
 import { UserProvider } from "@/context/UserContext";
 
@@ -99,7 +100,9 @@ export default function RootLayout() {
               <UserProvider>
                 <RideProvider>
                   <ChatProvider>
-                    <RootStack />
+                    <CommunityProvider>
+                      <RootStack />
+                    </CommunityProvider>
                   </ChatProvider>
                 </RideProvider>
               </UserProvider>

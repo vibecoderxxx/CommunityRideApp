@@ -6,9 +6,3 @@ id = "QVGxetJFzJXKPUw-0FJEa"
 uri = "file://artifacts/community-ride/assets/images/icon.png"
 type = "image"
 title = "community ride app icon"
-
-[[generated]]
-id = "tEtW5WYwYKHkg8z776Inw"
-uri = "file://artifacts/community-ride/assets/images/splash-icon.png"
-type = "image"
-title = "community ride splash"
