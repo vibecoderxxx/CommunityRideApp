@@ -652,6 +652,13 @@ const qf = StyleSheet.create({
   submitTxt: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#fff" },
 });
 
+function getTimeOfDay() {
+  const h = new Date().getHours();
+  if (h < 12) return "morning";
+  if (h < 17) return "afternoon";
+  return "evening";
+}
+
 // ── Home screen ───────────────────────────────────────────────────────────────
 export default function HomeScreen() {
   const insets  = useSafeAreaInsets();
@@ -706,81 +713,131 @@ export default function HomeScreen() {
     router.push("/(tabs)/feed");
   };
 
-  // Form slides up from below — translateY: 500 (hidden) → 0 (visible)
   const formTranslateY = formSlideAnim.interpolate({
     inputRange: [0, 1],
     outputRange: [500, 0],
   });
 
+  const offerCount   = rides.filter((r) => r.type === "offer").length;
+  const requestCount = rides.filter((r) => r.type === "request").length;
+  const avatarLetter = (userName || "N")[0].toUpperCase();
+
   return (
-    <View style={{ flex: 1 }}>
-      {/* ── Full-screen map ── */}
+    <View style={{ flex: 1, backgroundColor: "#daeee4" }}>
+      {/* Full-screen map */}
       <HomeMap rideCount={rides.length} />
 
-      {/* Points badge */}
-      <Pressable
-        style={[styles.pointsBadge, { top: topPad + 12 }]}
-        onPress={() => router.push("/(tabs)/profile" as any)}
-      >
-        <MaterialCommunityIcons name="star-circle" size={16} color="#d4a017" />
-        <Text style={styles.pointsBadgeTxt}>{points} pts</Text>
-      </Pressable>
+      {/* Bottom gradient fade — map bleeds into sheet */}
+      <View style={styles.mapFade} pointerEvents="none" />
 
-      {/* ── Bottom sheets ── */}
+      {/* ── Top header bar ── */}
+      <View style={[styles.topBar, { top: topPad + 10 }]}>
+        <View style={styles.topBarLeft}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarTxt}>{avatarLetter}</Text>
+          </View>
+          <View>
+            <Text style={styles.topGreetSub}>Good {getTimeOfDay()}</Text>
+            <Text style={styles.topGreetName} numberOfLines={1}>
+              {userName || "Neighbour"}
+            </Text>
+          </View>
+        </View>
+        <Pressable
+          style={styles.pointsBadge}
+          onPress={() => router.push("/(tabs)/profile" as any)}
+        >
+          <MaterialCommunityIcons name="star-circle" size={15} color="#c89a10" />
+          <Text style={styles.pointsBadgeTxt}>{points} pts</Text>
+        </Pressable>
+      </View>
+
+      {/* ── Nearby activity strip (floats above sheet) ── */}
+      {!mode && (
+        <View style={styles.activityStrip}>
+          <View style={styles.activityPill}>
+            <MaterialCommunityIcons name="car-side" size={13} color="#2d7a4f" />
+            <Text style={styles.activityTxt}>{offerCount} rides nearby</Text>
+          </View>
+          <View style={styles.activityDot} />
+          <View style={styles.activityPill}>
+            <MaterialCommunityIcons name="hand-wave" size={13} color="#e8672a" />
+            <Text style={styles.activityTxt}>{requestCount} requests</Text>
+          </View>
+        </View>
+      )}
+
+      {/* ── Bottom sheet ── */}
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.kavWrap}
         pointerEvents="box-none"
       >
-        {/* Collapsed sheet — static, no animation */}
+        {/* Collapsed sheet */}
         {!mode && (
-          <View style={[styles.sheet, { paddingBottom: tabBarH + 6 }]}>
+          <View style={[styles.sheet, { paddingBottom: tabBarH + 10 }]}>
             <View style={styles.handleWrap}>
               <View style={styles.handle} />
             </View>
 
-            <Text style={styles.greeting}>
-              Hello, {userName || "Neighbour"}! 👋
-            </Text>
+            {/* Search bar */}
+            <TouchableOpacity
+              style={styles.searchBar}
+              onPress={() => openSheet("request")}
+              activeOpacity={0.88}
+            >
+              <View style={styles.searchIconCircle}>
+                <MaterialCommunityIcons name="magnify" size={18} color="#2d7a4f" />
+              </View>
+              <Text style={styles.searchPlaceholder}>Where are you going?</Text>
+              <View style={styles.searchArrow}>
+                <MaterialCommunityIcons name="arrow-right" size={16} color="#fff" />
+              </View>
+            </TouchableOpacity>
 
+            {/* Divider */}
+            <View style={styles.orRow}>
+              <View style={styles.orLine} />
+              <Text style={styles.orTxt}>or choose an action</Text>
+              <View style={styles.orLine} />
+            </View>
+
+            {/* Action cards */}
             <View style={styles.cardRow}>
               <TouchableOpacity
-                style={styles.actionCard}
+                style={[styles.actionCard, { borderColor: "#f5d5c0" }]}
                 onPress={() => openSheet("request")}
                 activeOpacity={0.88}
               >
                 <View style={[styles.actionIconWrap, { backgroundColor: "#fff0e8" }]}>
-                  <MaterialCommunityIcons name="hand-wave" size={22} color="#e8672a" />
+                  <MaterialCommunityIcons name="hand-wave" size={26} color="#e8672a" />
                 </View>
                 <Text style={styles.actionTitle}>Need a Ride</Text>
-                <Text style={styles.actionSub}>Ask a neighbour for help</Text>
+                <Text style={styles.actionSub}>Ask a neighbour{"\n"}for help</Text>
+                <View style={[styles.actionChevron, { backgroundColor: "#fff0e8" }]}>
+                  <MaterialCommunityIcons name="chevron-right" size={14} color="#e8672a" />
+                </View>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={styles.actionCard}
+                style={[styles.actionCard, { borderColor: "#b8dfc8" }]}
                 onPress={() => openSheet("offer")}
                 activeOpacity={0.88}
               >
                 <View style={[styles.actionIconWrap, { backgroundColor: "#e6f5ed" }]}>
-                  <MaterialCommunityIcons name="car-arrow-right" size={22} color="#2d7a4f" />
+                  <MaterialCommunityIcons name="car-arrow-right" size={26} color="#2d7a4f" />
                 </View>
                 <Text style={styles.actionTitle}>Give a Ride</Text>
-                <Text style={styles.actionSub}>Share your journey</Text>
+                <Text style={styles.actionSub}>Share your{"\n"}journey</Text>
+                <View style={[styles.actionChevron, { backgroundColor: "#e6f5ed" }]}>
+                  <MaterialCommunityIcons name="chevron-right" size={14} color="#2d7a4f" />
+                </View>
               </TouchableOpacity>
             </View>
-
-            <TouchableOpacity
-              style={[styles.searchBar, { marginTop: 8, marginBottom: 10 }]}
-              onPress={() => openSheet("request")}
-              activeOpacity={0.85}
-            >
-              <MaterialCommunityIcons name="magnify" size={20} color="#2d7a4f" />
-              <Text style={styles.searchPlaceholder}>Where are you going?</Text>
-            </TouchableOpacity>
           </View>
         )}
 
-        {/* Form sheet — slides up from below, wraps content, clears tab bar */}
+        {/* Form sheet */}
         {mode && (
           <Animated.View
             style={[styles.sheet, {
@@ -798,7 +855,6 @@ export default function HomeScreen() {
             />
           </Animated.View>
         )}
-
       </KeyboardAvoidingView>
     </View>
   );
@@ -806,64 +862,109 @@ export default function HomeScreen() {
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  pointsBadge: {
-    position: "absolute",
-    right: 16,
-    flexDirection: "row", alignItems: "center", gap: 5,
-    backgroundColor: "#fff9e8",
-    borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7,
-    borderWidth: 1, borderColor: "#fde8a0",
-    shadowColor: "#000", shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08, shadowRadius: 6, elevation: 4,
+  mapFade: {
+    position: "absolute", bottom: 0, left: 0, right: 0, height: 200,
+    backgroundColor: "rgba(245,248,245,0.55)",
   },
-  pointsBadgeTxt: { fontSize: 13, fontFamily: "Inter_700Bold", color: "#b8860b" },
 
-  kavWrap: {
-    position: "absolute", bottom: 0, left: 0, right: 0,
+  topBar: {
+    position: "absolute", left: 16, right: 16,
+    flexDirection: "row", alignItems: "center", justifyContent: "space-between",
   },
+  topBarLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
+  avatar: {
+    width: 40, height: 40, borderRadius: 20,
+    backgroundColor: "#2d7a4f",
+    alignItems: "center", justifyContent: "center",
+    borderWidth: 2.5, borderColor: "#fff",
+    shadowColor: "#000", shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.18, shadowRadius: 6, elevation: 5,
+  },
+  avatarTxt: { fontSize: 17, fontFamily: "Inter_700Bold", color: "#fff" },
+  topGreetSub: { fontSize: 11, fontFamily: "Inter_400Regular", color: "#2d7a4f" },
+  topGreetName: { fontSize: 16, fontFamily: "Inter_700Bold", color: "#1a2e22" },
+
+  pointsBadge: {
+    flexDirection: "row", alignItems: "center", gap: 5,
+    backgroundColor: "rgba(255,249,232,0.95)",
+    borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7,
+    borderWidth: 1.5, borderColor: "#f5d878",
+    shadowColor: "#000", shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1, shadowRadius: 6, elevation: 4,
+  },
+  pointsBadgeTxt: { fontSize: 13, fontFamily: "Inter_700Bold", color: "#a07800" },
+
+  activityStrip: {
+    position: "absolute", bottom: 230,
+    alignSelf: "center",
+    flexDirection: "row", alignItems: "center", gap: 10,
+    backgroundColor: "rgba(255,255,255,0.92)",
+    paddingHorizontal: 16, paddingVertical: 8,
+    borderRadius: 999,
+    shadowColor: "#000", shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1, shadowRadius: 8, elevation: 5,
+    borderWidth: 1, borderColor: "#e2ede7",
+  },
+  activityPill: { flexDirection: "row", alignItems: "center", gap: 5 },
+  activityTxt: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#333" },
+  activityDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: "#ccc" },
+
+  kavWrap: { position: "absolute", bottom: 0, left: 0, right: 0 },
 
   sheet: {
-    backgroundColor: "#f5f8f5",
-    borderTopLeftRadius: 26, borderTopRightRadius: 26,
-    paddingHorizontal: 20,
+    backgroundColor: "#ffffff",
+    borderTopLeftRadius: 28, borderTopRightRadius: 28,
+    paddingHorizontal: 20, paddingTop: 4,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: -3 },
-    shadowOpacity: 0.10, shadowRadius: 12, elevation: 12,
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.12, shadowRadius: 16, elevation: 16,
   },
 
-  handleWrap: { alignItems: "center", paddingVertical: 6 },
-  handle: {
-    width: 32, height: 4,
-    backgroundColor: "#d0d0d0", borderRadius: 2,
-  },
-
-  greeting: {
-    fontSize: 20, fontFamily: "Inter_700Bold", color: "#1a1a1a",
-    letterSpacing: -0.3, marginBottom: 8,
-  },
-
-  cardRow: { flexDirection: "row", gap: 10, marginBottom: 0 },
-  actionCard: {
-    flex: 1, backgroundColor: "#fff",
-    borderRadius: 14, padding: 10,
-    shadowColor: "#000", shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.07, shadowRadius: 8, elevation: 3,
-  },
-  actionIconWrap: {
-    width: 38, height: 38, borderRadius: 10,
-    alignItems: "center", justifyContent: "center", marginBottom: 6,
-  },
-  actionTitle: { fontSize: 14, fontFamily: "Inter_700Bold", color: "#1a1a1a", marginBottom: 1 },
-  actionSub:   { fontSize: 11, fontFamily: "Inter_400Regular", color: "#888", lineHeight: 14 },
+  handleWrap: { alignItems: "center", paddingVertical: 8 },
+  handle: { width: 36, height: 4, backgroundColor: "#e0e0e0", borderRadius: 2 },
 
   searchBar: {
-    flexDirection: "row", alignItems: "center", gap: 10,
-    backgroundColor: "#fff", borderRadius: 999,
-    paddingHorizontal: 16, paddingVertical: 10,
-    shadowColor: "#000", shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.07, shadowRadius: 8, elevation: 3,
+    flexDirection: "row", alignItems: "center", gap: 12,
+    backgroundColor: "#f4f8f5",
+    borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12,
+    borderWidth: 1.5, borderColor: "#d2e8da",
+    marginBottom: 16,
+  },
+  searchIconCircle: {
+    width: 34, height: 34, borderRadius: 17,
+    backgroundColor: "#e6f5ed",
+    alignItems: "center", justifyContent: "center",
   },
   searchPlaceholder: {
-    fontSize: 14, fontFamily: "Inter_400Regular", color: "#aaa", flex: 1,
+    flex: 1, fontSize: 15, fontFamily: "Inter_400Regular", color: "#aaa",
+  },
+  searchArrow: {
+    width: 30, height: 30, borderRadius: 15,
+    backgroundColor: "#2d7a4f",
+    alignItems: "center", justifyContent: "center",
+  },
+
+  orRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14 },
+  orLine: { flex: 1, height: 1, backgroundColor: "#ebebeb" },
+  orTxt: { fontSize: 11, fontFamily: "Inter_500Medium", color: "#bbb" },
+
+  cardRow: { flexDirection: "row", gap: 12 },
+  actionCard: {
+    flex: 1, backgroundColor: "#fff",
+    borderRadius: 18, padding: 16,
+    borderWidth: 1.5,
+    shadowColor: "#000", shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06, shadowRadius: 8, elevation: 2,
+  },
+  actionIconWrap: {
+    width: 52, height: 52, borderRadius: 16,
+    alignItems: "center", justifyContent: "center", marginBottom: 10,
+  },
+  actionTitle: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#1a1a1a", marginBottom: 3 },
+  actionSub: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#999", lineHeight: 16, flex: 1 },
+  actionChevron: {
+    alignSelf: "flex-end", marginTop: 8,
+    width: 26, height: 26, borderRadius: 13,
+    alignItems: "center", justifyContent: "center",
   },
 });
