@@ -613,33 +613,18 @@ export default function HomeScreen() {
             {/* Stats row */}
             <View style={styles.statsRow}>
               <View style={styles.statItem}>
-                <View style={[styles.statIconBox, { backgroundColor: "#e6f5ed" }]}>
-                  <MaterialCommunityIcons name="car-side" size={15} color="#2d7a4f" />
-                </View>
-                <View>
-                  <Text style={styles.statNum}>{offerCount}</Text>
-                  <Text style={styles.statLbl}>Offers nearby</Text>
-                </View>
+                <Text style={styles.statNum}>{offerCount}</Text>
+                <Text style={styles.statLbl}>Offers nearby</Text>
               </View>
               <View style={styles.statDivider} />
               <View style={styles.statItem}>
-                <View style={[styles.statIconBox, { backgroundColor: "#fff0e8" }]}>
-                  <MaterialCommunityIcons name="hand-wave" size={15} color="#e8672a" />
-                </View>
-                <View>
-                  <Text style={styles.statNum}>{requestCount}</Text>
-                  <Text style={styles.statLbl}>Requests</Text>
-                </View>
+                <Text style={styles.statNum}>{requestCount}</Text>
+                <Text style={styles.statLbl}>Requests</Text>
               </View>
               <View style={styles.statDivider} />
               <View style={styles.statItem}>
-                <View style={[styles.statIconBox, { backgroundColor: "#eef0ff" }]}>
-                  <MaterialCommunityIcons name="account-group" size={15} color="#6b7eff" />
-                </View>
-                <View>
-                  <Text style={styles.statNum}>48</Text>
-                  <Text style={styles.statLbl}>Neighbours</Text>
-                </View>
+                <Text style={styles.statNum}>48</Text>
+                <Text style={styles.statLbl}>Neighbours</Text>
               </View>
             </View>
 
@@ -792,13 +777,13 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     borderWidth: 1, borderColor: "#eef0ee",
   },
-  statItem: { flex: 1, flexDirection: "row", alignItems: "center", gap: 9 },
+  statItem: { flex: 1, alignItems: "center", gap: 2 },
   statIconBox: {
     width: 34, height: 34, borderRadius: 11,
     alignItems: "center", justifyContent: "center",
   },
-  statNum: { fontSize: 16, fontFamily: "Inter_700Bold", color: "#1a1a1a", lineHeight: 19 },
-  statLbl: { fontSize: 10, fontFamily: "Inter_400Regular", color: "#999" },
+  statNum: { fontSize: 18, fontFamily: "Inter_700Bold", color: "#1a1a1a" },
+  statLbl: { fontSize: 11, fontFamily: "Inter_400Regular", color: "#999" },
   statDivider: { width: 1, height: 30, backgroundColor: "#e4e4e4", marginHorizontal: 2 },
 
   /* Search bar */
