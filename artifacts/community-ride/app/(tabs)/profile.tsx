@@ -20,8 +20,8 @@ import {
   useUser,
 } from "@/context/UserContext";
 
-const PRIMARY = "#3d8b5f";
-const ACCENT  = "#e8672a";
+const PRIMARY = "#11D430";
+const ACCENT  = "#665BFF";
 const BG      = "#f8f8f8";
 
 // ── Level progress bar ────────────────────────────────────────────────────────

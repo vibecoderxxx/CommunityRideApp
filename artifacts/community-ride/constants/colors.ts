@@ -1,26 +1,26 @@
 const colors = {
   light: {
-    text: "#1a1a1a",
-    tint: "#3d8b5f",
+    text: "#000000",
+    tint: "#11D430",
 
-    background: "#f8f8f8",
-    foreground: "#1a1a1a",
+    background: "#F7F8F7",
+    foreground: "#000000",
 
     card: "#ffffff",
-    cardForeground: "#1a1a1a",
+    cardForeground: "#000000",
 
-    primary: "#3d8b5f",
-    primaryDark: "#2d7a4f",
+    primary: "#11D430",
+    primaryDark: "#0cb828",
     primaryForeground: "#ffffff",
 
-    secondary: "#f0f7f2",
-    secondaryForeground: "#1a1a1a",
+    secondary: "#B9EDB8",
+    secondaryForeground: "#000000",
 
-    muted: "#f5f5f5",
-    mutedForeground: "#999999",
+    muted: "#F7F8F7",
+    mutedForeground: "#96A3AA",
 
-    accent: "#e8672a",
-    accentLight: "#fff5f0",
+    accent: "#665BFF",
+    accentLight: "#eeedff",
     accentForeground: "#ffffff",
 
     destructive: "#d94040",
@@ -29,7 +29,7 @@ const colors = {
     border: "#e8e8e8",
     input: "#e8e8e8",
 
-    success: "#3d8b5f",
+    success: "#11D430",
     successForeground: "#ffffff",
 
     overlay: "rgba(0, 0, 0, 0.45)",

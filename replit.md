@@ -96,9 +96,12 @@ Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHea
 React Native/Expo mobile app for community carpooling. Uses AsyncStorage for data persistence.
 
 **Design System:**
-- Primary green: `#3d8b5f`
-- Accent orange: `#e8672a`
-- Background: `#f8f8f8`
+- Primary green: `#11D430`
+- Light green: `#B9EDB8`
+- Accent purple: `#665BFF`
+- Black: `#000000`
+- Grey: `#96A3AA`
+- Background: `#F7F8F7`
 - Card: white `#fff` with `borderWidth: 1`, `borderColor: #e8e8e8`, `borderRadius: 14`
 - Minimal shadows (or none — prefer border-only cards)
 - Typography: Inter font family (Bold, SemiBold, Regular, Medium)

@@ -86,11 +86,11 @@ function LocationField({
         onPress={() => setOpen(true)}
         style={[
           qf.inputRow,
-          open && { borderColor: "#3d8b5f", borderWidth: 1.5 },
-          error && !open && { borderColor: "#e8672a", borderWidth: 1.5 },
+          open && { borderColor: "#11D430", borderWidth: 1.5 },
+          error && !open && { borderColor: "#665BFF", borderWidth: 1.5 },
         ]}
       >
-        <MaterialCommunityIcons name={iconName as any} size={17} color={error && !open ? "#e8672a" : iconColor} />
+        <MaterialCommunityIcons name={iconName as any} size={17} color={error && !open ? "#665BFF" : iconColor} />
         <TextInput
           style={qf.input}
           value={q}
@@ -118,7 +118,7 @@ function LocationField({
         </View>
       )}
       {error && !open && (
-        <Text style={{ color: "#e8672a", fontSize: 11, marginTop: 4, marginLeft: 2 }}>
+        <Text style={{ color: "#665BFF", fontSize: 11, marginTop: 4, marginLeft: 2 }}>
           Please enter a destination
         </Text>
       )}
@@ -229,11 +229,11 @@ function QuickForm({ mode, onClose, onSubmit }: {
       {step === 1 && (
         <>
           <LocationField
-            label="From" iconName="map-marker" iconColor="#3d8b5f"
+            label="From" iconName="map-marker" iconColor="#11D430"
             value={from} onChange={setFrom} placeholder="Starting point"
           />
           <LocationField
-            label="To" iconName="map-marker-outline" iconColor="#e8672a"
+            label="To" iconName="map-marker-outline" iconColor="#665BFF"
             value={to}
             onChange={(v) => { setTo(v); if (v.trim()) setToError(false); }}
             placeholder={isRequest ? "Where are you going?" : "Destination"}
@@ -262,7 +262,7 @@ function QuickForm({ mode, onClose, onSubmit }: {
             <>
               <Pressable style={qf.toggleRow} onPress={() => setCompanion(!companion)}>
                 <View style={qf.toggleLeft}>
-                  <MaterialCommunityIcons name="account-heart" size={20} color="#3d8b5f" />
+                  <MaterialCommunityIcons name="account-heart" size={20} color="#11D430" />
                   <Text style={qf.toggleTitle}>Need a companion?</Text>
                 </View>
                 <View style={[qf.toggle, companion && qf.toggleOn]}>
@@ -280,7 +280,7 @@ function QuickForm({ mode, onClose, onSubmit }: {
                     >
                       <MaterialCommunityIcons
                         name={opt.icon as any} size={22}
-                        color={companionType === opt.id ? "#fff" : "#3d8b5f"}
+                        color={companionType === opt.id ? "#fff" : "#11D430"}
                       />
                       <Text style={[qf.compTxt, companionType === opt.id && qf.compTxtActive]}>
                         {opt.label}
@@ -316,12 +316,12 @@ function QuickForm({ mode, onClose, onSubmit }: {
           {/* Route summary */}
           <View style={qf.routeSummary}>
             <View style={qf.routeRow}>
-              <MaterialCommunityIcons name="map-marker" size={14} color="#3d8b5f" />
+              <MaterialCommunityIcons name="map-marker" size={14} color="#11D430" />
               <Text style={qf.routeTxt} numberOfLines={1}>{from || "Your location"}</Text>
             </View>
             <View style={qf.routeDivider} />
             <View style={qf.routeRow}>
-              <MaterialCommunityIcons name="map-marker-outline" size={14} color="#e8672a" />
+              <MaterialCommunityIcons name="map-marker-outline" size={14} color="#665BFF" />
               <Text style={qf.routeTxt} numberOfLines={1}>{to}</Text>
             </View>
           </View>
@@ -380,7 +380,7 @@ const qf = StyleSheet.create({
   headerTitle: { fontSize: 17, fontFamily: "Inter_700Bold", color: "#1a1a1a" },
   stepDots: { flexDirection: "row", gap: 5, alignItems: "center", width: 34, justifyContent: "flex-end" },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#d9d9d9" },
-  dotActive: { backgroundColor: "#3d8b5f", width: 16 },
+  dotActive: { backgroundColor: "#11D430", width: 16 },
   // Labels
   label: {
     fontSize: 11, fontFamily: "Inter_600SemiBold", color: "#888",
@@ -416,7 +416,7 @@ const qf = StyleSheet.create({
     paddingHorizontal: 20, paddingVertical: 8,
     borderRadius: 999, borderWidth: 1.5, borderColor: "#e0e0e0", backgroundColor: "#fff",
   },
-  pillActive: { backgroundColor: "#3d8b5f", borderColor: "transparent" },
+  pillActive: { backgroundColor: "#11D430", borderColor: "transparent" },
   pillTxt: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: "#555" },
   pillTxtActive: { color: "#fff" },
   // Companion toggle row
@@ -431,7 +431,7 @@ const qf = StyleSheet.create({
     width: 42, height: 24, borderRadius: 12, backgroundColor: "#ddd",
     justifyContent: "center", padding: 2,
   },
-  toggleOn: { backgroundColor: "#3d8b5f" },
+  toggleOn: { backgroundColor: "#11D430" },
   toggleThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: "#fff" },
   toggleThumbOn: { alignSelf: "flex-end" },
   // Companion type 2×2 grid
@@ -441,13 +441,13 @@ const qf = StyleSheet.create({
     backgroundColor: "#e6f5ed", borderRadius: 12,
     paddingVertical: 12, borderWidth: 1.5, borderColor: "transparent",
   },
-  compCardActive: { backgroundColor: "#3d8b5f", borderColor: "#3d8b5f" },
-  compTxt: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#3d8b5f", textAlign: "center" },
+  compCardActive: { backgroundColor: "#11D430", borderColor: "#11D430" },
+  compTxt: { fontSize: 12, fontFamily: "Inter_600SemiBold", color: "#11D430", textAlign: "center" },
   compTxtActive: { color: "#fff" },
   // Next button
   nextBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center",
-    gap: 8, backgroundColor: "#3d8b5f", borderRadius: 999,
+    gap: 8, backgroundColor: "#11D430", borderRadius: 999,
     paddingVertical: 14, marginTop: 8, marginBottom: 0,
   },
   nextTxt: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#fff" },
@@ -464,7 +464,7 @@ const qf = StyleSheet.create({
     alignItems: "center", paddingHorizontal: 14, paddingVertical: 8,
     borderRadius: 10, borderWidth: 1.5, borderColor: "#e0e0e0", backgroundColor: "#fff",
   },
-  dateChipActive: { backgroundColor: "#3d8b5f", borderColor: "transparent" },
+  dateChipActive: { backgroundColor: "#11D430", borderColor: "transparent" },
   dateLabel: { fontSize: 12, fontFamily: "Inter_700Bold", color: "#555" },
   dateLabelActive: { color: "#fff" },
   dateShort: { fontSize: 11, fontFamily: "Inter_400Regular", color: "#999", marginTop: 1 },
@@ -478,8 +478,8 @@ const qf = StyleSheet.create({
   drumWrap: { overflow: "hidden" },
   drumRail: {
     position: "absolute", top: ITEM_H, left: 8, right: 8, height: ITEM_H,
-    borderTopWidth: 1.5, borderBottomWidth: 1.5, borderColor: "#3d8b5f40",
-    backgroundColor: "#3d8b5f0a", borderRadius: 8, zIndex: 1,
+    borderTopWidth: 1.5, borderBottomWidth: 1.5, borderColor: "#11D43040",
+    backgroundColor: "#11D4300a", borderRadius: 8, zIndex: 1,
   },
   drumTxt: { fontSize: 18, fontFamily: "Inter_400Regular", color: "#c0c0c0" },
   drumTxtActive: { fontSize: 20, fontFamily: "Inter_700Bold", color: "#1a1a1a" },
@@ -490,7 +490,7 @@ const qf = StyleSheet.create({
   // Submit
   submitBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center",
-    gap: 8, backgroundColor: "#3d8b5f", borderRadius: 999,
+    gap: 8, backgroundColor: "#11D430", borderRadius: 999,
     paddingVertical: 14, marginTop: 4,
   },
   submitTxt: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#fff" },
@@ -705,13 +705,13 @@ const styles = StyleSheet.create({
   topBarLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
   avatar: {
     width: 42, height: 42, borderRadius: 21,
-    backgroundColor: "#3d8b5f",
+    backgroundColor: "#000000",
     alignItems: "center", justifyContent: "center",
     borderWidth: 2.5, borderColor: "#fff",
   },
   avatarTxt: { fontSize: 18, fontFamily: "Inter_700Bold", color: "#fff" },
-  topGreetSub: { fontSize: 11, fontFamily: "Inter_400Regular", color: "#5a9a78", marginBottom: 1 },
-  topGreetName: { fontSize: 16, fontFamily: "Inter_700Bold", color: "#1a2e22" },
+  topGreetSub: { fontSize: 11, fontFamily: "Inter_400Regular", color: "#96A3AA", marginBottom: 1 },
+  topGreetName: { fontSize: 16, fontFamily: "Inter_700Bold", color: "#000000" },
 
   pointsBadge: {
     flexDirection: "row", alignItems: "center", gap: 5,
@@ -770,7 +770,7 @@ const styles = StyleSheet.create({
   },
   searchArrow: {
     width: 32, height: 32, borderRadius: 16,
-    backgroundColor: "#3d8b5f",
+    backgroundColor: "#11D430",
     alignItems: "center", justifyContent: "center",
   },
 

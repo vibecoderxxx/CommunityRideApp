@@ -72,9 +72,9 @@ function CommunityList({ onSelect }: { onSelect: (id: string) => void }) {
 
       {/* Location pill */}
       <View style={{ paddingHorizontal: 20, marginBottom: 20 }}>
-        <View style={[styles.locationPill, { backgroundColor: "#e6f5ed" }]}>
-          <Feather name="map-pin" size={13} color="#3d8b5f" />
-          <Text style={[styles.locationPillTxt, { color: "#3d8b5f" }]}>
+        <View style={[styles.locationPill, { backgroundColor: "#B9EDB8" }]}>
+          <Feather name="map-pin" size={13} color="#11D430" />
+          <Text style={[styles.locationPillTxt, { color: "#11D430" }]}>
             Showing communities within 2 miles
           </Text>
         </View>
@@ -149,7 +149,7 @@ function CommunityCard({
         </View>
         {joined && (
           <View style={styles.joinedBadge}>
-            <Feather name="check-circle" size={13} color="#3d8b5f" />
+            <Feather name="check-circle" size={13} color="#11D430" />
           </View>
         )}
       </View>
@@ -168,7 +168,7 @@ function CommunityCard({
             styles.joinBtn,
             joined
               ? { backgroundColor: "#fff", borderColor: "#e0e0e0" }
-              : { backgroundColor: "#3d8b5f", borderColor: "#3d8b5f" },
+              : { backgroundColor: "#11D430", borderColor: "#11D430" },
           ]}
           onPress={(e) => { e.stopPropagation?.(); onJoin(); }}
           activeOpacity={0.8}
@@ -239,13 +239,13 @@ function CommunityDetail({
           style={[
             styles.joinBtn,
             isJoined
-              ? { backgroundColor: "#e6f5ed", borderColor: "#3d8b5f" }
+              ? { backgroundColor: "#B9EDB8", borderColor: "#11D430" }
               : { backgroundColor: community.color + "18", borderColor: community.color },
           ]}
           onPress={() => isJoined ? leave(communityId) : join(communityId)}
           activeOpacity={0.8}
         >
-          <Text style={[styles.joinBtnTxt, { color: isJoined ? "#3d8b5f" : community.color }]}>
+          <Text style={[styles.joinBtnTxt, { color: isJoined ? "#11D430" : community.color }]}>
             {isJoined ? "Joined ✓" : "Join"}
           </Text>
         </TouchableOpacity>
@@ -511,7 +511,7 @@ function MiniRideCard({
 }) {
   const isOwn = ride.authorName === (currentUser || "You");
   const isAccepted = !!ride.acceptedBy;
-  const typeColor = ride.type === "request" ? "#e8672a" : "#3d8b5f";
+  const typeColor = ride.type === "request" ? "#665BFF" : "#11D430";
 
   return (
     <View style={[styles.rideCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -551,13 +551,13 @@ function MiniRideCard({
         <TouchableOpacity
           style={[
             styles.acceptBtn,
-            { backgroundColor: isAccepted ? "#e6f5ed" : color, borderColor: isAccepted ? "#3d8b5f" : "transparent" },
+            { backgroundColor: isAccepted ? "#e6f5ed" : color, borderColor: isAccepted ? "#11D430" : "transparent" },
           ]}
           onPress={onAccept}
           disabled={isAccepted}
           activeOpacity={0.85}
         >
-          <Text style={[styles.acceptBtnTxt, { color: isAccepted ? "#3d8b5f" : "#fff" }]}>
+          <Text style={[styles.acceptBtnTxt, { color: isAccepted ? "#11D430" : "#fff" }]}>
             {isAccepted ? `Accepted by ${ride.acceptedBy}` : ride.type === "request" ? "Offer to Help" : "Join this Ride"}
           </Text>
         </TouchableOpacity>

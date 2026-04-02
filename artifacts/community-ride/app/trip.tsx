@@ -19,8 +19,8 @@ import { useUser } from "@/context/UserContext";
 
 const SCREEN_W = Dimensions.get("window").width;
 const CARD_W   = Math.min(SCREEN_W - 32, 480);
-const PRIMARY  = "#3d8b5f";
-const ACCENT   = "#e8672a";
+const PRIMARY  = "#11D430";
+const ACCENT   = "#665BFF";
 const BG       = "#f8f8f8";
 const COMPANION_BG = "#fff8f0";
 const COMPANION_BORDER = "#fde8cc";
@@ -148,7 +148,7 @@ export default function TripScreen() {
   const btn = buttonCfg[phase];
 
   // Status bar colours
-  const statusColors = ["#3d8b5f", "#1f5a39", "#e8672a", "#27ae60"];
+  const statusColors = ["#11D430", "#1f5a39", "#665BFF", "#27ae60"];
   const statusColor  = statusColors[phase] ?? PRIMARY;
 
   const mapWidth = Math.min(SCREEN_W - 32, 500);

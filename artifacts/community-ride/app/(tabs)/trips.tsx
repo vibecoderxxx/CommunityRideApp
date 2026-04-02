@@ -14,10 +14,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ride, useRides } from "@/context/RideContext";
 import { useUser } from "@/context/UserContext";
 
-const PRIMARY  = "#3d8b5f";
-const ACCENT   = "#e8672a";
+const PRIMARY  = "#11D430";
+const ACCENT   = "#665BFF";
 const BG       = "#f8f8f8";
-const SUCCESS  = "#3d8b5f";
+const SUCCESS  = "#11D430";
 
 // ── Sub-tab pill ─────────────────────────────────────────────────────────────
 function SubTab({
