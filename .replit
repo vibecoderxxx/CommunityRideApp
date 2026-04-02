@@ -39,8 +39,8 @@ outputType = "webview"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "PORT=20631 pnpm --filter @workspace/community-ride run dev"
-waitForPort = 20631
+args = "PORT=5173 pnpm --filter @workspace/community-ride run dev"
+waitForPort = 5173
 
 [[workflows.workflow]]
 name = "Start Backend"
