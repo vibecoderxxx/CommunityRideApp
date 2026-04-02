@@ -635,11 +635,13 @@ export default function HomeScreen() {
                 onPress={() => openSheet("request")}
                 activeOpacity={0.88}
               >
-                <View style={styles.cardIconWrap}>
-                  <MaterialCommunityIcons name="hand-wave" size={36} color="#e8672a" />
+                <View style={styles.cardIconArea}>
+                  <View style={styles.cardIconCircle}>
+                    <MaterialCommunityIcons name="car-hatchback" size={48} color="#555" />
+                  </View>
                 </View>
                 <Text style={styles.cardTitle}>Need a Ride</Text>
-                <Text style={styles.cardSub}>Ask a neighbour for help</Text>
+                <Text style={styles.cardSub}>Request from neighbours</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -647,8 +649,10 @@ export default function HomeScreen() {
                 onPress={() => openSheet("offer")}
                 activeOpacity={0.88}
               >
-                <View style={styles.cardIconWrap}>
-                  <MaterialCommunityIcons name="car-side" size={36} color="#3d8b5f" />
+                <View style={styles.cardIconArea}>
+                  <View style={styles.cardIconCircle}>
+                    <MaterialCommunityIcons name="steering" size={48} color="#555" />
+                  </View>
                 </View>
                 <Text style={styles.cardTitle}>Give a Ride</Text>
                 <Text style={styles.cardSub}>Share your journey</Text>
@@ -774,17 +778,19 @@ const styles = StyleSheet.create({
   cardRow: { flexDirection: "row", gap: 12 },
   actionCard: {
     flex: 1, backgroundColor: "#fff",
-    borderRadius: 16, paddingVertical: 20, paddingHorizontal: 14,
-    alignItems: "center",
+    borderRadius: 16, paddingBottom: 18, overflow: "hidden",
     shadowColor: "#000", shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08, shadowRadius: 16, elevation: 6,
   },
-  cardIconWrap: {
-    width: 56, height: 56, borderRadius: 28,
-    backgroundColor: "#f7f7f7",
-    alignItems: "center", justifyContent: "center",
-    marginBottom: 10,
+  cardIconArea: {
+    height: 100, alignItems: "center", justifyContent: "center",
+    backgroundColor: "#f5f5f5",
+    marginBottom: 14,
   },
-  cardTitle: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#1a1a1a" },
-  cardSub: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#999", marginTop: 3 },
+  cardIconCircle: {
+    width: 72, height: 72,
+    alignItems: "center", justifyContent: "center",
+  },
+  cardTitle: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#1a1a1a", paddingHorizontal: 16 },
+  cardSub: { fontSize: 12, fontFamily: "Inter_400Regular", color: "#999", marginTop: 3, paddingHorizontal: 16 },
 });
