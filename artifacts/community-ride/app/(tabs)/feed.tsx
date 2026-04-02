@@ -159,7 +159,7 @@ export default function FeedScreen() {
   if (feedTab === "chat") {
     return (
       <KeyboardAvoidingView
-        style={{ flex: 1, backgroundColor: colors.background, marginBottom: tabBarH }}
+        style={{ flex: 1, backgroundColor: colors.background }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         keyboardVerticalOffset={0}
       >
@@ -236,7 +236,7 @@ export default function FeedScreen() {
           style={[
             styles.inputBar,
             {
-              paddingBottom: Math.max(insets.bottom, 12),
+              paddingBottom: Math.max(insets.bottom + tabBarH, 12),
               backgroundColor: colors.card,
               borderTopColor: colors.border,
             },
